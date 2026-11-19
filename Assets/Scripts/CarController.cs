@@ -495,17 +495,22 @@ public class CarController : MonoBehaviour
         w.spinSpeed = locked ? 0f : vLong / w.radius;
     }
 
-    public void Recover()
+   public void Recover()
+{
+    float upOffset = 0.5f;
+    float forwardOffset = 0.25f;
+
+    Vector3 facingFlat = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+    if (facingFlat.sqrMagnitude < 0.0001f)
     {
-        rb.position = transform.position + Vector3.up * 1f + Vector3.forward * 1f;
-        rb.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
-#if UNITY_6000_0_OR_NEWER
-        rb.linearVelocity = Vector3.zero;
-#else
-        rb.velocity = Vector3.zero;
-#endif
-        rb.angularVelocity = Vector3.zero;
+        facingFlat = Vector3.forward;
     }
+
+    rb.position = rb.position + Vector3.up * upOffset + facingFlat * forwardOffset;
+    rb.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+
+    rb.linearVelocity = Vector3.zero;
+}
 
     // ───────────────────────── Visuals ─────────────────────────
     private void LateUpdate()
