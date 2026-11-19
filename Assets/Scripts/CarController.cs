@@ -144,8 +144,8 @@ public class CarController : MonoBehaviour
                 Vector3 e = b.extents;
                 // Median extent = tire radius, whichever axis the axle is on
                 w.radius = e.x + e.y + e.z
-                           - Mathf.Min(e.x, Mathf.Min(e.y, e.z))
-                           - Mathf.Max(e.x, Mathf.Max(e.y, e.z));
+                    - Mathf.Min(e.x, Mathf.Min(e.y, e.z))
+                    - Mathf.Max(e.x, Mathf.Max(e.y, e.z));
             }
             else
             {
@@ -297,6 +297,12 @@ public class CarController : MonoBehaviour
         speed = vel.magnitude;
         forwardSpeed = Vector3.Dot(vel, transform.forward);
 
+        // Settle residual tilt when resting on a side at near-zero speed
+        if (Mathf.Abs(up.y) < 0.35f && speed < 0.25f)
+        {
+            rb.angularVelocity = Vector3.Lerp(rb.angularVelocity, Vector3.zero, 10f * dt);
+        }
+
         UpdateSteering(dt);
         throttle = Mathf.MoveTowards(throttle, rawThrottle, throttleResponse * dt);
         ComputeDrive();
@@ -363,11 +369,11 @@ public class CarController : MonoBehaviour
     private void ComputeDrive()
     {
         float t = throttle;
-        bool opposing = Mathf.Abs(t) > 0.05f && Mathf.Abs(forwardSpeed) > 1f
+        bool opposing = Mathf.Abs(t) > 0.05f && Mathf.Abs(forwardSpeed) > 0.5f
                         && Mathf.Sign(t) != Mathf.Sign(forwardSpeed);
 
         brakeInput = opposing ? Mathf.Abs(t) : 0f;
-        driveInput = opposing ? 0f : t;
+        driveInput = t;
         driveForce = 0f;
 
         if (Mathf.Abs(driveInput) > 0.01f)
@@ -376,7 +382,7 @@ public class CarController : MonoBehaviour
             float limit = (reverse ? maxReverseSpeedKmh : maxSpeedKmh) / 3.6f;
             float v = Mathf.Abs(forwardSpeed);
             float available = Mathf.Min(maxDriveForce, enginePowerKw * 1000f / Mathf.Max(v, 1f));
-            float taper = Mathf.Clamp01((limit - v) / (limit * 0.08f));
+            float taper = opposing ? 1f : Mathf.Clamp01((limit - v) / (limit * 0.08f));
             driveForce = driveInput * available * taper * (reverse ? 0.6f : 1f);
         }
     }
@@ -447,20 +453,29 @@ public class CarController : MonoBehaviour
         bool locked = handbrake && !w.front;
         float fx;
 
+        float share = w.front ? frontDriveShare : 1f - frontDriveShare;
+        float wheelDriveForce = driveForce * share * 0.5f;
+
         if (locked)
         {
             fx = stopForce;                 // friction circle limits it
         }
         else if (brakeInput > 0.01f)
         {
-            float share = w.front ? frontBrakeShare : 1f - frontBrakeShare;
-            float limit = maxBrakeForce * share * 0.5f * brakeInput;
+            float brakeShare = w.front ? frontBrakeShare : 1f - frontBrakeShare;
+            float limit = maxBrakeForce * brakeShare * 0.5f * brakeInput;
             fx = Mathf.Clamp(stopForce, -limit, limit);
+
+            // Blend in drive force at low speeds so the car reverses direction without stalling
+            if (Mathf.Abs(driveInput) > 0.01f && Mathf.Abs(vLong) < 3f)
+            {
+                float lowSpeedBlend = 1f - (Mathf.Abs(vLong) / 3f);
+                fx += wheelDriveForce * lowSpeedBlend;
+            }
         }
         else if (Mathf.Abs(driveInput) > 0.01f)
         {
-            float share = w.front ? frontDriveShare : 1f - frontDriveShare;
-            fx = driveForce * share * 0.5f;
+            fx = wheelDriveForce;
         }
         else
         {
@@ -482,7 +497,7 @@ public class CarController : MonoBehaviour
 
     public void Recover()
     {
-        rb.position = transform.position + Vector3.up * 1f;
+        rb.position = transform.position + Vector3.up * 1f + Vector3.forward * 1f;
         rb.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
 #if UNITY_6000_0_OR_NEWER
         rb.linearVelocity = Vector3.zero;
