@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(Rigidbody))]
 public class CarController : MonoBehaviour
 {
-    // ───────────────────────── Inspector ─────────────────────────
+    // inspector
     [Header("Wheels (separate objects, colliders on them are disabled automatically)")]
     public Transform frontLeftWheel;
     public Transform frontRightWheel;
@@ -63,13 +63,42 @@ public class CarController : MonoBehaviour
     public bool useBuiltInInput = true;
     public bool showDebugHUD = true;
 
+    [Header("Smooth steering")]
+    [Tooltip("Seconds to ease the steering input in/out. Higher = smoother, lower = snappier")]
+    public float steerSmoothTime = 0.15f;
+    [Tooltip("Multiplies Steer Rate / Steer Return Rate. Lower = wheels turn more gently")]
+    [Range(0.2f, 1f)] public float steerRateScale = 0.6f;
+
+    [Header("Direction switching")]
+    [Tooltip("Below this speed, pressing the opposite direction drives that way instead of braking")]
+    public float switchDirectionSpeedKmh = 6f;
+
+    [Header("Drifting (hold Space + steer)")]
+    public float driftMinSpeedKmh = 20f;         // too slow = normal handbrake instead
+    [Range(0.1f, 1f)] public float driftRearGrip = 0.4f;     // lower = rear slides more
+    [Range(0.3f, 1f)] public float driftRearFriction = 0.7f; // max rear grip while drifting
+    public float driftBlendRate = 4f;            // how fast it goes in/out of a drift
+    public float driftYawAssist = 1.5f;          // helps the back swing out
+    public float maxDriftYawRate = 2.6f;         // rad/s cap so you never spin out
+    [Range(0f, 1f)] public float driftSteerBoost = 0.5f;     // extra steering angle while drifting
+    public float driftBrakeForce = 500f;         // small slowdown while drifting, N per rear wheel
+
     [Header("Game Stats for Saving")]
     public float currentHealth = 100f;
     public float currentFuel = 100f;
+    public float maxHealth = 100f;
+    public float maxFuel = 100f;
+    [Tooltip("Fuel used per second at full throttle")]
+    public float fuelUsePerSecond = 1.2f;
 
     public float SpeedKmh => Mathf.Abs(forwardSpeed) * 3.6f;
+    public bool OutOfFuel => currentFuel <= 0f;
+    public bool IsWrecked => currentHealth <= 0f;
+    public float LastDamageTime { get; private set; } = -100f;
+    public bool IsDrifting => driftAmount > 0.3f;
+    public Vector3 Velocity => rb != null ? rb.linearVelocity : Vector3.zero;
 
-    // ───────────────────────── Internals ─────────────────────────
+    // internals
     private class Wheel
     {
         public Transform pivot;
@@ -96,8 +125,10 @@ public class CarController : MonoBehaviour
     private float forwardSpeed, speed;
     private float driveInput, brakeInput, driveForce;
     private int groundedCount;
+    private float driftAmount;   // 0 = normal grip, 1 = full drift
+    private float smoothSteer, steerVelocity;
 
-    // ───────────────────────── Setup ─────────────────────────
+    // setup
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
@@ -142,7 +173,6 @@ public class CarController : MonoBehaviour
             {
                 w.centerLocal = b.center;
                 Vector3 e = b.extents;
-                // Median extent = tire radius, whichever axis the axle is on
                 w.radius = e.x + e.y + e.z
                     - Mathf.Min(e.x, Mathf.Min(e.y, e.z))
                     - Mathf.Max(e.x, Mathf.Max(e.y, e.z));
@@ -249,13 +279,12 @@ public class CarController : MonoBehaviour
         return found;
     }
 
-    // ───────────────────────── Input ─────────────────────────
+    // input
     private void Update()
     {
         if (useBuiltInInput) ReadInput();
     }
 
-    /// <summary>Call this from your own input code if useBuiltInInput is off.</summary>
     public void SetInput(float throttleInput, float steerInput, bool handbrakeInput)
     {
         rawThrottle = Mathf.Clamp(throttleInput, -1f, 1f);
@@ -268,24 +297,35 @@ public class CarController : MonoBehaviour
 #if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
         Keyboard k = Keyboard.current;
         if (k == null) return;
-        rawThrottle = Axis(k.wKey.isPressed || k.upArrowKey.isPressed, k.sKey.isPressed || k.downArrowKey.isPressed);
+        bool fwd = k.wKey.isPressed || k.upArrowKey.isPressed;
+        bool back = k.sKey.isPressed || k.downArrowKey.isPressed;
+        if (k.wKey.wasPressedThisFrame || k.upArrowKey.wasPressedThisFrame) lastThrottleKey = 1f;
+        if (k.sKey.wasPressedThisFrame || k.downArrowKey.wasPressedThisFrame) lastThrottleKey = -1f;
+        rawThrottle = (fwd && back) ? lastThrottleKey : Axis(fwd, back);
         rawSteer = Axis(k.dKey.isPressed || k.rightArrowKey.isPressed, k.aKey.isPressed || k.leftArrowKey.isPressed);
         handbrake = k.spaceKey.isPressed;
         if (k.rKey.wasPressedThisFrame) recoverRequested = true;
 #else
-        rawThrottle = Input.GetAxisRaw("Vertical");
+        bool fwd = Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow);
+        bool back = Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow);
+        if (Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow)) lastThrottleKey = 1f;
+        if (Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow)) lastThrottleKey = -1f;
+        rawThrottle = (fwd && back) ? lastThrottleKey : Input.GetAxisRaw("Vertical");
         rawSteer = Input.GetAxisRaw("Horizontal");
         handbrake = Input.GetKey(KeyCode.Space);
         if (Input.GetKeyDown(KeyCode.R)) recoverRequested = true;
 #endif
     }
 
+    // If W and S are both held (rolling from one to the other), the most recently pressed one wins
+    private float lastThrottleKey = 1f;
+
     private static float Axis(bool positive, bool negative)
     {
         return (positive ? 1f : 0f) - (negative ? 1f : 0f);
     }
 
-    // ───────────────────────── Physics ─────────────────────────
+    // physics
     private void FixedUpdate()
     {
         float dt = Time.fixedDeltaTime;
@@ -303,9 +343,20 @@ public class CarController : MonoBehaviour
             rb.angularVelocity = Vector3.Lerp(rb.angularVelocity, Vector3.zero, 10f * dt);
         }
 
+        // Drift: hold handbrake + steer while going fast enough
+        bool wantDrift = handbrake && Mathf.Abs(rawSteer) > 0.2f && SpeedKmh > driftMinSpeedKmh && groundedCount >= 3;
+        driftAmount = Mathf.MoveTowards(driftAmount, wantDrift ? 1f : 0f, driftBlendRate * dt);
+
+        // Ease the steering input so tapping A/D doesn't jerk the car
+        smoothSteer = Mathf.SmoothDamp(smoothSteer, rawSteer, ref steerVelocity, steerSmoothTime, Mathf.Infinity, dt);
+
         UpdateSteering(dt);
         throttle = Mathf.MoveTowards(throttle, rawThrottle, throttleResponse * dt);
         ComputeDrive();
+
+        // Burn fuel while the engine is pushing
+        if (Mathf.Abs(driveForce) > 1f)
+            currentFuel = Mathf.Max(0f, currentFuel - fuelUsePerSecond * Mathf.Abs(throttle) * dt);
 
         // 1) Suspension
         groundedCount = 0;
@@ -336,17 +387,28 @@ public class CarController : MonoBehaviour
             rb.AddForce(-vel.normalized * dragCoefficient * speed * speed);
         if (groundedCount > 0)
             rb.AddForce(-up * downforceCoefficient * speed * speed);
+
+        // 4) Drift assist: help the back swing out, but cap the spin so it stays controllable
+        if (driftAmount > 0.01f)
+        {
+            float dir = forwardSpeed >= 0f ? 1f : -1f;
+            rb.AddTorque(up * smoothSteer * driftYawAssist * driftAmount * dir, ForceMode.Acceleration);
+
+            Vector3 localAngular = transform.InverseTransformDirection(rb.angularVelocity);
+            localAngular.y = Mathf.Clamp(localAngular.y, -maxDriftYawRate, maxDriftYawRate);
+            rb.angularVelocity = transform.TransformDirection(localAngular);
+        }
     }
 
     private void UpdateSteering(float dt)
     {
         float t = Mathf.InverseLerp(0f, highSpeedKmh / 3.6f, Mathf.Abs(forwardSpeed));
         float maxAngle = Mathf.Lerp(maxSteerAngle, highSpeedSteerAngle, t);
-        float target = rawSteer * maxAngle;
-        float rate = Mathf.Abs(target) < Mathf.Abs(steerAngle) ? steerReturnRate : steerRate;
+        maxAngle = Mathf.Lerp(maxAngle, maxSteerAngle, driftAmount * driftSteerBoost); // turn tighter while drifting
+        float target = smoothSteer * maxAngle;
+        float rate = (Mathf.Abs(target) < Mathf.Abs(steerAngle) ? steerReturnRate : steerRate) * steerRateScale;
         steerAngle = Mathf.MoveTowards(steerAngle, target, rate * dt);
 
-        // Ackermann: the inside front wheel turns more than the outside one
         float a = Mathf.Abs(steerAngle);
         float inner = a, outer = a;
         if (a > 0.01f && wheelBase > 0.01f)
@@ -369,12 +431,16 @@ public class CarController : MonoBehaviour
     private void ComputeDrive()
     {
         float t = throttle;
-        bool opposing = Mathf.Abs(t) > 0.05f && Mathf.Abs(forwardSpeed) > 0.5f
+        // Pressing the opposite direction while moving = brake hard and push the new way.
+        // Once you're slow enough it just drives the new direction.
+        bool opposing = Mathf.Abs(t) > 0.05f && Mathf.Abs(forwardSpeed) > switchDirectionSpeedKmh / 3.6f
                         && Mathf.Sign(t) != Mathf.Sign(forwardSpeed);
 
         brakeInput = opposing ? Mathf.Abs(t) : 0f;
         driveInput = t;
         driveForce = 0f;
+
+        if (OutOfFuel || IsWrecked) return;   // no engine, brakes still work
 
         if (Mathf.Abs(driveInput) > 0.01f)
         {
@@ -447,10 +513,12 @@ public class CarController : MonoBehaviour
         float vLong = Vector3.Dot(pointVel, fwd);
         float vLat = Vector3.Dot(pointVel, right);
 
+        bool drifting = driftAmount > 0.01f;
         float maxF = tireFriction * w.load;
+        if (!w.front) maxF *= Mathf.Lerp(1f, driftRearFriction, driftAmount);
         float k = w.cornerMass / dt * slipStiffness;
         float stopForce = -vLong * k;       // force that would stop this wheel rolling
-        bool locked = handbrake && !w.front;
+        bool locked = handbrake && !w.front && !drifting;   // plain handbrake when not drifting
         float fx;
 
         float share = w.front ? frontDriveShare : 1f - frontDriveShare;
@@ -458,7 +526,7 @@ public class CarController : MonoBehaviour
 
         if (locked)
         {
-            fx = stopForce;                 // friction circle limits it
+            fx = stopForce;
         }
         else if (brakeInput > 0.01f)
         {
@@ -466,12 +534,7 @@ public class CarController : MonoBehaviour
             float limit = maxBrakeForce * brakeShare * 0.5f * brakeInput;
             fx = Mathf.Clamp(stopForce, -limit, limit);
 
-            // Blend in drive force at low speeds so the car reverses direction without stalling
-            if (Mathf.Abs(driveInput) > 0.01f && Mathf.Abs(vLong) < 3f)
-            {
-                float lowSpeedBlend = 1f - (Mathf.Abs(vLong) / 3f);
-                fx += wheelDriveForce * lowSpeedBlend;
-            }
+            fx += wheelDriveForce;
         }
         else if (Mathf.Abs(driveInput) > 0.01f)
         {
@@ -484,7 +547,12 @@ public class CarController : MonoBehaviour
             fx = Mathf.Clamp(stopForce, -limit, limit);
         }
 
+        // A little drag on the rear wheels while drifting so you scrub off some speed
+        if (drifting && !w.front)
+            fx += Mathf.Clamp(stopForce, -driftBrakeForce, driftBrakeForce) * driftAmount;
+
         float fy = -vLat * k;               // resists sliding sideways
+        if (!w.front) fy *= Mathf.Lerp(1f, driftRearGrip, driftAmount);   // rear lets go while drifting
 
         // Friction circle: driving/braking and cornering share the same grip
         Vector2 f = new Vector2(fx, fy);
@@ -495,24 +563,24 @@ public class CarController : MonoBehaviour
         w.spinSpeed = locked ? 0f : vLong / w.radius;
     }
 
-   public void Recover()
-{
-    float upOffset = 0.5f;
-    float forwardOffset = 0.25f;
-
-    Vector3 facingFlat = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
-    if (facingFlat.sqrMagnitude < 0.0001f)
+    public void Recover()
     {
-        facingFlat = Vector3.forward;
+        float upOffset = 0.5f;
+        float forwardOffset = 0.25f;
+
+        Vector3 facingFlat = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+        if (facingFlat.sqrMagnitude < 0.0001f)
+        {
+            facingFlat = Vector3.forward;
+        }
+
+        rb.position = rb.position + Vector3.up * upOffset + facingFlat * forwardOffset;
+        rb.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+
+        rb.linearVelocity = Vector3.zero;
     }
 
-    rb.position = rb.position + Vector3.up * upOffset + facingFlat * forwardOffset;
-    rb.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
-
-    rb.linearVelocity = Vector3.zero;
-}
-
-    // ───────────────────────── Visuals ─────────────────────────
+    // visuals
     private void LateUpdate()
     {
         if (wheels == null) return;
@@ -546,6 +614,25 @@ public class CarController : MonoBehaviour
         }
     }
 
-    public void SetHealth(float health) => currentHealth = health;
-    public void SetFuel(float fuel) => currentFuel = fuel;
+    public void SetHealth(float health) => currentHealth = Mathf.Clamp(health, 0f, maxHealth);
+    public void SetFuel(float fuel) => currentFuel = Mathf.Clamp(fuel, 0f, maxFuel);
+    public void AddFuel(float amount) => SetFuel(currentFuel + amount);
+
+    /// <summary>Used by zombies attacking the car's sides/back.</summary>
+    public void TakeDamage(float amount)
+    {
+        if (IsWrecked) return;
+        SetHealth(currentHealth - amount);
+        LastDamageTime = Time.time;
+        if (IsWrecked) Debug.Log("Car wrecked!");
+    }
+
+    /// <summary>Used by zombies: slows the car by a fraction (0.2 = lose 20% of speed).</summary>
+    public void LoseSpeed(float fraction)
+    {
+        if (rb == null) return;
+        Vector3 v = rb.linearVelocity;
+        Vector3 flat = new Vector3(v.x, 0f, v.z) * (1f - Mathf.Clamp01(fraction));
+        rb.linearVelocity = new Vector3(flat.x, v.y, flat.z);
+    }
 }

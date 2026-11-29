@@ -1,12 +1,11 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Saves and loads the game to a local JSON file:
+// Saves and loads the game to a local JSON file (press Tab in game to show the save panel):
 //   - the car (health, fuel, position, facing direction)
-//   - which zombies have been killed, so they stay dead when you load
+//   - kills: this run, best run (high score) and all-time
 public class SaveManager : MonoBehaviour
 {
     [SerializeField] private CarController car;
@@ -16,12 +15,17 @@ public class SaveManager : MonoBehaviour
 
     private SaveData data = new SaveData();
     private bool resetting;
-
-    // Every zombie in the scene, remembered by name.
-    // When one gets destroyed (run over), its entry turns null, which is how we know it died.
-    private readonly Dictionary<string, ZombieDummy> zombies = new Dictionary<string, ZombieDummy>();
+    private bool panelVisible;   // hidden by default, Tab shows it
 
     public string SavePath => Path.Combine(Application.persistentDataPath, fileName);
+
+    // Used by the HUD
+    public int RunKills => data.runKills;
+    public int BestRunKills => data.bestRunKills;
+    public int TotalKills => data.zombiesKilled;
+
+    private void OnEnable() { ZombieDummy.Killed += OnZombieKilled; }
+    private void OnDisable() { ZombieDummy.Killed -= OnZombieKilled; }
 
     private void Start()
     {
@@ -30,15 +34,6 @@ public class SaveManager : MonoBehaviour
         {
             Debug.LogWarning("[SaveManager] No CarController found in the scene.");
             return;
-        }
-
-        // Remember every zombie by name (names need to be unique, like "Zombie (1)", "Zombie (2)"...)
-        foreach (ZombieDummy z in FindObjectsByType<ZombieDummy>(FindObjectsSortMode.None))
-        {
-            if (zombies.ContainsKey(z.name))
-                Debug.LogWarning("[SaveManager] Two zombies are both named '" + z.name + "'. Rename one so saving works right.");
-            else
-                zombies.Add(z.name, z);
         }
 
         // Load the save as soon as the game starts
@@ -56,36 +51,22 @@ public class SaveManager : MonoBehaviour
 
     private void Update()
     {
-        if (resetting) return;
-
-        // Check if any zombie died since last frame
-        if (CheckForDeadZombies() && autoSaveOnZombieKill)
-            Save();
+        if (TabPressed()) panelVisible = !panelVisible;
     }
 
-    // Adds any newly destroyed zombies to the save data. Returns true if something new died.
-    private bool CheckForDeadZombies()
+    private void OnZombieKilled(ZombieDummy z)
     {
-        bool somethingDied = false;
-        foreach (var pair in zombies)
-        {
-            // Unity treats destroyed objects as null
-            if (pair.Value == null && !data.killedZombies.Contains(pair.Key))
-            {
-                data.killedZombies.Add(pair.Key);
-                data.zombiesKilled = data.killedZombies.Count;
-                somethingDied = true;
-            }
-        }
-        return somethingDied;
+        if (resetting) return;
+        data.zombiesKilled++;
+        data.runKills++;
+        if (data.runKills > data.bestRunKills) data.bestRunKills = data.runKills;
+        if (autoSaveOnZombieKill) Save();
     }
 
     // EXPORT: game state -> JSON file
     public void Save()
     {
         if (car == null || resetting) return;
-
-        CheckForDeadZombies();
 
         data.health = car.currentHealth;
         data.fuel = car.currentFuel;
@@ -116,9 +97,14 @@ public class SaveManager : MonoBehaviour
             data = new SaveData();
             return;
         }
-        if (data.killedZombies == null) data.killedZombies = new List<string>();
 
-        // Car stats
+        // Saved while wrecked or out of fuel? Start a fresh run instead of loading a dead car.
+        if (data.health <= 0f || data.fuel <= 0f)
+        {
+            StartFreshRunData();
+            Debug.Log("[SaveManager] Last run had ended, starting a new run.");
+        }
+
         car.SetHealth(data.health);
         car.SetFuel(data.fuel);
 
@@ -129,33 +115,45 @@ public class SaveManager : MonoBehaviour
             Vector3 pos = data.position + Vector3.up * 0.3f;               // tiny lift so the wheels don't start inside the ground
 
             Rigidbody rb = car.GetComponent<Rigidbody>();
-            rb.linearVelocity = Vector3.zero;     // the new car uses real physics, so kill any leftover speed
+            rb.linearVelocity = Vector3.zero;     // the car uses real physics, so kill any leftover speed
             rb.angularVelocity = Vector3.zero;
             rb.position = pos;
             rb.rotation = rot;
             car.transform.SetPositionAndRotation(pos, rot);
         }
 
-        // Zombies that were already killed get removed again
-        foreach (string zombieName in data.killedZombies)
-        {
-            if (zombies.TryGetValue(zombieName, out ZombieDummy z) && z != null)
-                Destroy(z.gameObject);
-        }
-        data.zombiesKilled = data.killedZombies.Count;
-
         Debug.Log("[SaveManager] Loaded from " + SavePath);
     }
 
-    // Full reset: deletes the save file and reloads the scene,
-    // so the car goes back to the start and every zombie comes back.
+    private void StartFreshRunData()
+    {
+        data.health = car != null ? car.maxHealth : 100f;
+        data.fuel = car != null ? car.maxFuel : 100f;
+        data.hasSavedPosition = false;
+        data.runKills = 0;
+    }
+
+    // After getting wrecked: new run (full health/fuel, back at the start), but keep kills and the high score.
+    public void RestartRun()
+    {
+        StartFreshRunData();
+        data.lastSaved = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+        File.WriteAllText(SavePath, JsonUtility.ToJson(data, true));
+        ReloadScene();
+    }
+
+    // Full reset: deletes the save file (including high score) and reloads the scene.
     public void ResetSave()
     {
-        resetting = true;   // stops Update/auto save from writing a new file before the reload
         data = new SaveData();
         if (File.Exists(SavePath)) File.Delete(SavePath);
         Debug.Log("[SaveManager] Save deleted, reloading scene.");
+        ReloadScene();
+    }
 
+    private void ReloadScene()
+    {
+        resetting = true;   // stops auto save from writing over what we just did
         int sceneIndex = SceneManager.GetActiveScene().buildIndex;
         if (sceneIndex >= 0)
         {
@@ -163,9 +161,10 @@ public class SaveManager : MonoBehaviour
         }
         else
         {
-            // Scene isn't in the build list, so Unity won't reload it
             resetting = false;
-            Debug.LogWarning("[SaveManager] Save was deleted, but the scene couldn't reload. " +
+            // At least refill the car where it is so you can keep playing
+            if (car != null) { car.SetHealth(data.health); car.SetFuel(data.fuel); }
+            Debug.LogWarning("[SaveManager] The scene couldn't reload. " +
                              "Add GrayBox to File > Build Profiles > Scene List, or just stop and press Play again.");
         }
     }
@@ -176,17 +175,28 @@ public class SaveManager : MonoBehaviour
         Save();
     }
 
-    // on screen panel, top RIGHT (the car's speed readout is in the top left)
+    private static bool TabPressed()
+    {
+#if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
+        return UnityEngine.InputSystem.Keyboard.current != null
+            && UnityEngine.InputSystem.Keyboard.current.tabKey.wasPressedThisFrame;
+#else
+        return Input.GetKeyDown(KeyCode.Tab);
+#endif
+    }
+
+    // on screen save panel, top right (Tab to show/hide)
     private void OnGUI()
     {
-        if (!showDebugPanel || car == null) return;
+        if (!showDebugPanel || !panelVisible || car == null) return;
 
         GUILayout.BeginArea(new Rect(Screen.width - 310, 10, 300, Screen.height - 20));
         GUILayout.BeginVertical(GUI.skin.box);
         GUILayout.Label("SUNNY SIDE DRIVE - SAVE");
         GUILayout.Label("Health: " + car.currentHealth.ToString("F0"));
         GUILayout.Label("Fuel: " + car.currentFuel.ToString("F0"));
-        GUILayout.Label("Zombies killed: " + data.zombiesKilled + " / " + zombies.Count);
+        GUILayout.Label("Kills this run: " + data.runKills + "   Best: " + data.bestRunKills);
+        GUILayout.Label("All-time kills: " + data.zombiesKilled);
         GUILayout.Label("Position: " + car.transform.position.ToString("F1"));
         GUILayout.Label("Times loaded: " + data.timesLoaded);
         GUILayout.Label("Last saved: " + data.lastSaved);
@@ -197,6 +207,7 @@ public class SaveManager : MonoBehaviour
 
         if (GUILayout.Button("Save")) Save();
         if (GUILayout.Button("Load")) Load();
+        if (GUILayout.Button("Restart run")) RestartRun();
         if (GUILayout.Button("Reset everything")) ResetSave();
 
         GUILayout.EndVertical();

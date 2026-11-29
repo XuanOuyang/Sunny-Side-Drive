@@ -401,6 +401,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5db2de3ff0a54258a6c24ba5fa794aa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZombieDummy
+  maxHealth: 100
+  damagePerKmh: 3
+  minDamageSpeedKmh: 8
+  detectRange: 25
+  moveSpeed: 2.5
+  stopDistance: 3
+  stunTime: 0.8
+  flingUp: 5
+  despawnAfter: 4
+  carSlowOnKill: 0.08
+  carSlowOnBump: 0.4
+  hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
 --- !u!23 &176721324
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -730,6 +742,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5db2de3ff0a54258a6c24ba5fa794aa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZombieDummy
+  maxHealth: 100
+  damagePerKmh: 3
+  minDamageSpeedKmh: 8
+  detectRange: 25
+  moveSpeed: 2.5
+  stopDistance: 3
+  stunTime: 0.8
+  flingUp: 5
+  despawnAfter: 4
+  carSlowOnKill: 0.08
+  carSlowOnBump: 0.4
+  hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
 --- !u!23 &269997228
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -1137,8 +1161,20 @@ MonoBehaviour:
   downforceCoefficient: 0.3
   useBuiltInInput: 1
   showDebugHUD: 1
+  switchDirectionSpeedKmh: 6
+  driftMinSpeedKmh: 20
+  driftRearGrip: 0.4
+  driftRearFriction: 0.7
+  driftBlendRate: 4
+  driftYawAssist: 1.5
+  maxDriftYawRate: 2.6
+  driftSteerBoost: 0.5
+  driftBrakeForce: 500
   currentHealth: 100
   currentFuel: 100
+  maxHealth: 100
+  maxFuel: 100
+  fuelUsePerSecond: 1.2
 --- !u!54 &276991592
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -1587,6 +1623,63 @@ Transform:
   - {fileID: 296439651}
   m_Father: {fileID: 526214585}
   m_LocalEulerAnglesHint: {x: -17.92, y: 0, z: 0}
+--- !u!1001 &403732986
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 140691924481486455, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_Name
+      value: Gas Can (2)
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 16.01
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.35
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -12.71
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -1993,6 +2086,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5db2de3ff0a54258a6c24ba5fa794aa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZombieDummy
+  maxHealth: 100
+  damagePerKmh: 3
+  minDamageSpeedKmh: 8
+  detectRange: 25
+  moveSpeed: 2.5
+  stopDistance: 3
+  stunTime: 0.8
+  flingUp: 5
+  despawnAfter: 4
+  carSlowOnKill: 0.08
+  carSlowOnBump: 0.4
+  hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
 --- !u!23 &428977552
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -2212,6 +2317,63 @@ Transform:
   - {fileID: 1624549159}
   m_Father: {fileID: 526214585}
   m_LocalEulerAnglesHint: {x: -37.3, y: 0, z: 0}
+--- !u!1001 &484412281
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 140691924481486455, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_Name
+      value: Gas Can (4)
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -2.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.35
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 9.41
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
 --- !u!1 &526214584
 GameObject:
   m_ObjectHideFlags: 0
@@ -3145,6 +3307,63 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 637924857}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1001 &655664095
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 140691924481486455, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_Name
+      value: Gas Can (3)
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -12.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.35
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 3.95
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
 --- !u!1 &658450660
 GameObject:
   m_ObjectHideFlags: 0
@@ -4791,6 +5010,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5db2de3ff0a54258a6c24ba5fa794aa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZombieDummy
+  maxHealth: 100
+  damagePerKmh: 3
+  minDamageSpeedKmh: 8
+  detectRange: 25
+  moveSpeed: 2.5
+  stopDistance: 3
+  stunTime: 0.8
+  flingUp: 5
+  despawnAfter: 4
+  carSlowOnKill: 0.08
+  carSlowOnBump: 0.4
+  hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
 --- !u!23 &893039153
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -6297,6 +6528,63 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1.1686748, z: 2.7666874}
   m_Center: {x: 0, y: 0.08433741, z: 0.1311245}
+--- !u!1001 &1157385696
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 140691924481486455, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_Name
+      value: Gas Can (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 6.43
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.35
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 5.01
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
 --- !u!1 &1288151885
 GameObject:
   m_ObjectHideFlags: 0
@@ -7238,6 +7526,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5db2de3ff0a54258a6c24ba5fa794aa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZombieDummy
+  maxHealth: 100
+  damagePerKmh: 3
+  minDamageSpeedKmh: 8
+  detectRange: 25
+  moveSpeed: 2.5
+  stopDistance: 3
+  stunTime: 0.8
+  flingUp: 5
+  despawnAfter: 4
+  carSlowOnKill: 0.08
+  carSlowOnBump: 0.4
+  hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
 --- !u!23 &1423259006
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -7881,6 +8181,53 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1562595140}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1563739060
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1563739061}
+  - component: {fileID: 1563739062}
+  m_Layer: 0
+  m_Name: HUD
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1563739061
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1563739060}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1563739062
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1563739060}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f80e50bc1595a4e03a4b59f4e7b37ae3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameHUD
+  car: {fileID: 0}
+  saveManager: {fileID: 0}
+  hideCarDebugText: 1
 --- !u!1 &1589951718
 GameObject:
   m_ObjectHideFlags: 0
@@ -8158,6 +8505,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5db2de3ff0a54258a6c24ba5fa794aa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZombieDummy
+  maxHealth: 100
+  damagePerKmh: 3
+  minDamageSpeedKmh: 8
+  detectRange: 25
+  moveSpeed: 2.5
+  stopDistance: 3
+  stunTime: 0.8
+  flingUp: 5
+  despawnAfter: 4
+  carSlowOnKill: 0.08
+  carSlowOnBump: 0.4
+  hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
 --- !u!23 &1605861391
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -8654,6 +9013,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5db2de3ff0a54258a6c24ba5fa794aa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZombieDummy
+  maxHealth: 100
+  damagePerKmh: 3
+  minDamageSpeedKmh: 8
+  detectRange: 25
+  moveSpeed: 2.5
+  stopDistance: 3
+  stunTime: 0.8
+  flingUp: 5
+  despawnAfter: 4
+  carSlowOnKill: 0.08
+  carSlowOnBump: 0.4
+  hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
 --- !u!23 &1668253484
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -9063,6 +9434,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5db2de3ff0a54258a6c24ba5fa794aa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZombieDummy
+  maxHealth: 100
+  damagePerKmh: 3
+  minDamageSpeedKmh: 8
+  detectRange: 25
+  moveSpeed: 2.5
+  stopDistance: 3
+  stunTime: 0.8
+  flingUp: 5
+  despawnAfter: 4
+  carSlowOnKill: 0.08
+  carSlowOnBump: 0.4
+  hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
 --- !u!23 &1803184225
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -9293,6 +9676,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5db2de3ff0a54258a6c24ba5fa794aa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZombieDummy
+  maxHealth: 100
+  damagePerKmh: 3
+  minDamageSpeedKmh: 8
+  detectRange: 25
+  moveSpeed: 2.5
+  stopDistance: 3
+  stunTime: 0.8
+  flingUp: 5
+  despawnAfter: 4
+  carSlowOnKill: 0.08
+  carSlowOnBump: 0.4
+  hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
 --- !u!23 &1821724340
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -9532,6 +9927,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5db2de3ff0a54258a6c24ba5fa794aa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZombieDummy
+  maxHealth: 100
+  damagePerKmh: 3
+  minDamageSpeedKmh: 8
+  detectRange: 25
+  moveSpeed: 2.5
+  stopDistance: 3
+  stunTime: 0.8
+  flingUp: 5
+  despawnAfter: 4
+  carSlowOnKill: 0.08
+  carSlowOnBump: 0.4
+  hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
 --- !u!23 &1897125383
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -11081,6 +11488,63 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2126821439}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1001 &2468648903587227092
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 140691924481486455, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_Name
+      value: Gas Can
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -2.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.35
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -10.96
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7257534779313520617, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -11124,3 +11588,9 @@ SceneRoots:
   - {fileID: 1334969577}
   - {fileID: 2067971902}
   - {fileID: 1904099734}
+  - {fileID: 1563739061}
+  - {fileID: 2468648903587227092}
+  - {fileID: 403732986}
+  - {fileID: 655664095}
+  - {fileID: 1157385696}
+  - {fileID: 484412281}

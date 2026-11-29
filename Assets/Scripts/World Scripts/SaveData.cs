@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 // all of this gets written to the JSON save file.
@@ -12,9 +11,10 @@ public class SaveData
     public Vector3 position;        // where the car was when saved
     public float rotationY;         // which way the car was facing
 
-    // World state
-    public int zombiesKilled;                                   // how many zombies have been run over
-    public List<string> killedZombies = new List<string>();     // names of the dead zombies so they stay dead after loading
+    // Kills / high score
+    public int zombiesKilled;       // all-time kills
+    public int runKills;            // kills in the current run (resets when you get wrecked and restart)
+    public int bestRunKills;        // high score: most kills in one run
 
     // Meta info
     public bool hasSavedPosition;   // false on a brand new save so the car doesn't teleport to (0,0,0)
