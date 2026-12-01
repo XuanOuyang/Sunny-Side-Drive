@@ -55,6 +55,12 @@ public class CarController : MonoBehaviour
     public float tireFriction = 1.1f;            // ~1.0 dry asphalt, lower = slippery
     [Range(0.1f, 1f)] public float slipStiffness = 0.5f; // lower = softer, higher = snappier
 
+    [Header("Weight (less floaty)")]
+    [Tooltip("Extra gravity while the car is in the air. 1 = normal, 2 = falls twice as fast off ramps")]
+    public float airGravityMultiplier = 2f;
+    [Tooltip("Extra gravity while driving, keeps it planted. 1 = normal")]
+    public float groundGravityMultiplier = 1.2f;
+
     [Header("Aerodynamics")]
     public float dragCoefficient = 0.45f;        // N per (m/s)^2
     public float downforceCoefficient = 0.3f;
@@ -388,6 +394,11 @@ public class CarController : MonoBehaviour
         if (groundedCount > 0)
             rb.AddForce(-up * downforceCoefficient * speed * speed);
 
+        // Extra gravity so the car doesn't feel floaty (more in the air, a little on the ground)
+        float gravityMult = groundedCount == 0 ? airGravityMultiplier : groundGravityMultiplier;
+        if (gravityMult > 1f)
+            rb.AddForce(Physics.gravity * (gravityMult - 1f), ForceMode.Acceleration);
+
         // 4) Drift assist: help the back swing out, but cap the spin so it stays controllable
         if (driftAmount > 0.01f)
         {
@@ -618,7 +629,7 @@ public class CarController : MonoBehaviour
     public void SetFuel(float fuel) => currentFuel = Mathf.Clamp(fuel, 0f, maxFuel);
     public void AddFuel(float amount) => SetFuel(currentFuel + amount);
 
-    /// <summary>Used by zombies attacking the car's sides/back.</summary>
+    // used by zombies attacking the car's sides/back.
     public void TakeDamage(float amount)
     {
         if (IsWrecked) return;
@@ -627,7 +638,7 @@ public class CarController : MonoBehaviour
         if (IsWrecked) Debug.Log("Car wrecked!");
     }
 
-    /// <summary>Used by zombies: slows the car by a fraction (0.2 = lose 20% of speed).</summary>
+    // used by zombies: slows the car by a fraction
     public void LoseSpeed(float fraction)
     {
         if (rb == null) return;
