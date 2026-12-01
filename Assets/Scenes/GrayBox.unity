@@ -406,13 +406,27 @@ MonoBehaviour:
   minDamageSpeedKmh: 8
   detectRange: 25
   moveSpeed: 2.5
-  stopDistance: 3
+  speedVariation: 0.6
+  turnSpeed: 6
+  separationRadius: 1.4
+  carHalfWidth: 1
+  carHalfLength: 2.2
+  attackDamage: 6
+  attackInterval: 1
+  attackReach: 0.9
+  maxCarSpeedToAttackKmh: 12
   stunTime: 0.8
   flingUp: 5
-  despawnAfter: 4
   carSlowOnKill: 0.08
   carSlowOnBump: 0.4
   hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  respawn: 1
+  hideAfterDeath: 3
+  respawnDelayMin: 4
+  respawnDelayMax: 8
+  spawnDistanceMin: 25
+  spawnDistanceMax: 40
+  groundTag: Ground
 --- !u!23 &176721324
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -747,13 +761,27 @@ MonoBehaviour:
   minDamageSpeedKmh: 8
   detectRange: 25
   moveSpeed: 2.5
-  stopDistance: 3
+  speedVariation: 0.6
+  turnSpeed: 6
+  separationRadius: 1.4
+  carHalfWidth: 1
+  carHalfLength: 2.2
+  attackDamage: 6
+  attackInterval: 1
+  attackReach: 0.9
+  maxCarSpeedToAttackKmh: 12
   stunTime: 0.8
   flingUp: 5
-  despawnAfter: 4
   carSlowOnKill: 0.08
   carSlowOnBump: 0.4
   hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  respawn: 1
+  hideAfterDeath: 3
+  respawnDelayMin: 4
+  respawnDelayMax: 8
+  spawnDistanceMin: 25
+  spawnDistanceMax: 40
+  groundTag: Ground
 --- !u!23 &269997228
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -1077,6 +1105,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1646981259178978, guid: ab26596a331d7ee43a3e9d29e2be9f84, type: 3}
       insertIndex: -1
       addedObject: {fileID: 276991592}
+    - targetCorrespondingSourceObject: {fileID: 1646981259178978, guid: ab26596a331d7ee43a3e9d29e2be9f84, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 276991595}
     - targetCorrespondingSourceObject: {fileID: 1384095969250144, guid: ab26596a331d7ee43a3e9d29e2be9f84, type: 3}
       insertIndex: -1
       addedObject: {fileID: 977249746}
@@ -1161,6 +1192,8 @@ MonoBehaviour:
   downforceCoefficient: 0.3
   useBuiltInInput: 1
   showDebugHUD: 1
+  steerSmoothTime: 0.15
+  steerRateScale: 0.6
   switchDirectionSpeedKmh: 6
   driftMinSpeedKmh: 20
   driftRearGrip: 0.4
@@ -1207,6 +1240,23 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4870167790249810, guid: ab26596a331d7ee43a3e9d29e2be9f84, type: 3}
   m_PrefabInstance: {fileID: 276991588}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &276991595
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 276991589}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72f621f19069042089c15cb347d1f20d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarRamDamage
+  damagePerKmh: 3
+  minDamageSpeedKmh: 8
+  hitCooldown: 0.4
+  slowOnKill: 0.08
+  slowOnBump: 0.4
 --- !u!1 &296439650
 GameObject:
   m_ObjectHideFlags: 0
@@ -2091,13 +2141,27 @@ MonoBehaviour:
   minDamageSpeedKmh: 8
   detectRange: 25
   moveSpeed: 2.5
-  stopDistance: 3
+  speedVariation: 0.6
+  turnSpeed: 6
+  separationRadius: 1.4
+  carHalfWidth: 1
+  carHalfLength: 2.2
+  attackDamage: 6
+  attackInterval: 1
+  attackReach: 0.9
+  maxCarSpeedToAttackKmh: 12
   stunTime: 0.8
   flingUp: 5
-  despawnAfter: 4
   carSlowOnKill: 0.08
   carSlowOnBump: 0.4
   hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  respawn: 1
+  hideAfterDeath: 3
+  respawnDelayMin: 4
+  respawnDelayMax: 8
+  spawnDistanceMin: 25
+  spawnDistanceMax: 40
+  groundTag: Ground
 --- !u!23 &428977552
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -5015,13 +5079,27 @@ MonoBehaviour:
   minDamageSpeedKmh: 8
   detectRange: 25
   moveSpeed: 2.5
-  stopDistance: 3
+  speedVariation: 0.6
+  turnSpeed: 6
+  separationRadius: 1.4
+  carHalfWidth: 1
+  carHalfLength: 2.2
+  attackDamage: 6
+  attackInterval: 1
+  attackReach: 0.9
+  maxCarSpeedToAttackKmh: 12
   stunTime: 0.8
   flingUp: 5
-  despawnAfter: 4
   carSlowOnKill: 0.08
   carSlowOnBump: 0.4
   hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  respawn: 1
+  hideAfterDeath: 3
+  respawnDelayMin: 4
+  respawnDelayMax: 8
+  spawnDistanceMin: 25
+  spawnDistanceMax: 40
+  groundTag: Ground
 --- !u!23 &893039153
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -6585,6 +6663,155 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+--- !u!1 &1215654737
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1215654741}
+  - component: {fileID: 1215654740}
+  - component: {fileID: 1215654739}
+  - component: {fileID: 1215654738}
+  - component: {fileID: 1215654742}
+  m_Layer: 0
+  m_Name: Stumbler
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!136 &1215654738
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1215654737}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.5
+  m_Height: 2
+  m_Direction: 1
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!23 &1215654739
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1215654737}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &1215654740
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1215654737}
+  m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &1215654741
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1215654737}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -21.9, y: 1, z: 6.81}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1215654742
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1215654737}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e3d8c9abe6144a78b354633cc8e8e73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ZombieStumbler
+  fuelDropPrefab: {fileID: 140691924481486455, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+  repairDropPrefab: {fileID: 0}
+  animator: {fileID: 0}
+  logStateChanges: 1
+  stats:
+    maxHealth: 80
+    wanderSpeed: 1
+    chaseSpeed: 4.2
+    wanderRadius: 8
+    wanderPauseMax: 2
+    detectRange: 14
+    loseRange: 24
+    tripChancePerSecond: 0.25
+    fallWhenHitChance: 1
+    fallenTime: 2.5
+    getUpTime: 0.8
+    fallenDamageMultiplier: 2
+    attackRange: 2.6
+    attackDamage: 5
+    attackCooldown: 0.9
+    maxCarSpeedToAttackKmh: 12
+    repairDropChance: 0.75
 --- !u!1 &1288151885
 GameObject:
   m_ObjectHideFlags: 0
@@ -7531,13 +7758,27 @@ MonoBehaviour:
   minDamageSpeedKmh: 8
   detectRange: 25
   moveSpeed: 2.5
-  stopDistance: 3
+  speedVariation: 0.6
+  turnSpeed: 6
+  separationRadius: 1.4
+  carHalfWidth: 1
+  carHalfLength: 2.2
+  attackDamage: 6
+  attackInterval: 1
+  attackReach: 0.9
+  maxCarSpeedToAttackKmh: 12
   stunTime: 0.8
   flingUp: 5
-  despawnAfter: 4
   carSlowOnKill: 0.08
   carSlowOnBump: 0.4
   hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  respawn: 1
+  hideAfterDeath: 3
+  respawnDelayMin: 4
+  respawnDelayMax: 8
+  spawnDistanceMin: 25
+  spawnDistanceMax: 40
+  groundTag: Ground
 --- !u!23 &1423259006
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -8510,13 +8751,27 @@ MonoBehaviour:
   minDamageSpeedKmh: 8
   detectRange: 25
   moveSpeed: 2.5
-  stopDistance: 3
+  speedVariation: 0.6
+  turnSpeed: 6
+  separationRadius: 1.4
+  carHalfWidth: 1
+  carHalfLength: 2.2
+  attackDamage: 6
+  attackInterval: 1
+  attackReach: 0.9
+  maxCarSpeedToAttackKmh: 12
   stunTime: 0.8
   flingUp: 5
-  despawnAfter: 4
   carSlowOnKill: 0.08
   carSlowOnBump: 0.4
   hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  respawn: 1
+  hideAfterDeath: 3
+  respawnDelayMin: 4
+  respawnDelayMax: 8
+  spawnDistanceMin: 25
+  spawnDistanceMax: 40
+  groundTag: Ground
 --- !u!23 &1605861391
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -9018,13 +9273,27 @@ MonoBehaviour:
   minDamageSpeedKmh: 8
   detectRange: 25
   moveSpeed: 2.5
-  stopDistance: 3
+  speedVariation: 0.6
+  turnSpeed: 6
+  separationRadius: 1.4
+  carHalfWidth: 1
+  carHalfLength: 2.2
+  attackDamage: 6
+  attackInterval: 1
+  attackReach: 0.9
+  maxCarSpeedToAttackKmh: 12
   stunTime: 0.8
   flingUp: 5
-  despawnAfter: 4
   carSlowOnKill: 0.08
   carSlowOnBump: 0.4
   hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  respawn: 1
+  hideAfterDeath: 3
+  respawnDelayMin: 4
+  respawnDelayMax: 8
+  spawnDistanceMin: 25
+  spawnDistanceMax: 40
+  groundTag: Ground
 --- !u!23 &1668253484
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -9439,13 +9708,27 @@ MonoBehaviour:
   minDamageSpeedKmh: 8
   detectRange: 25
   moveSpeed: 2.5
-  stopDistance: 3
+  speedVariation: 0.6
+  turnSpeed: 6
+  separationRadius: 1.4
+  carHalfWidth: 1
+  carHalfLength: 2.2
+  attackDamage: 6
+  attackInterval: 1
+  attackReach: 0.9
+  maxCarSpeedToAttackKmh: 12
   stunTime: 0.8
   flingUp: 5
-  despawnAfter: 4
   carSlowOnKill: 0.08
   carSlowOnBump: 0.4
   hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  respawn: 1
+  hideAfterDeath: 3
+  respawnDelayMin: 4
+  respawnDelayMax: 8
+  spawnDistanceMin: 25
+  spawnDistanceMax: 40
+  groundTag: Ground
 --- !u!23 &1803184225
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -9681,13 +9964,27 @@ MonoBehaviour:
   minDamageSpeedKmh: 8
   detectRange: 25
   moveSpeed: 2.5
-  stopDistance: 3
+  speedVariation: 0.6
+  turnSpeed: 6
+  separationRadius: 1.4
+  carHalfWidth: 1
+  carHalfLength: 2.2
+  attackDamage: 6
+  attackInterval: 1
+  attackReach: 0.9
+  maxCarSpeedToAttackKmh: 12
   stunTime: 0.8
   flingUp: 5
-  despawnAfter: 4
   carSlowOnKill: 0.08
   carSlowOnBump: 0.4
   hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  respawn: 1
+  hideAfterDeath: 3
+  respawnDelayMin: 4
+  respawnDelayMax: 8
+  spawnDistanceMin: 25
+  spawnDistanceMax: 40
+  groundTag: Ground
 --- !u!23 &1821724340
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -9760,6 +10057,159 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1823208380
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1823208384}
+  - component: {fileID: 1823208383}
+  - component: {fileID: 1823208382}
+  - component: {fileID: 1823208381}
+  - component: {fileID: 1823208385}
+  m_Layer: 0
+  m_Name: Brute
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!136 &1823208381
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1823208380}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.5
+  m_Height: 2
+  m_Direction: 1
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!23 &1823208382
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1823208380}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &1823208383
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1823208380}
+  m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &1823208384
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1823208380}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 18.46, y: 1.5, z: -4.00199}
+  m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1823208385
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1823208380}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02d170e0587664b349ae1a5879d5d40d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ZombieBrute
+  fuelDropPrefab: {fileID: 140691924481486455, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+  repairDropPrefab: {fileID: 0}
+  animator: {fileID: 0}
+  logStateChanges: 1
+  stats:
+    maxHealth: 300
+    armorMultiplier: 0.5
+    chaseSpeed: 1.8
+    detectRange: 25
+    loseRange: 40
+    chargeMinRange: 6
+    chargeMaxRange: 16
+    windUpTime: 1
+    chargeSpeed: 12
+    chargeDuration: 1.3
+    chargeCooldown: 5
+    chargeHitDistance: 2.6
+    chargeDamage: 25
+    chargeShove: 7
+    stunnedTime: 2.5
+    slamRange: 3.2
+    slamDamage: 12
+    slamCooldown: 2
+    maxCarSpeedToSlamKmh: 12
+    dropFuel: 1
+    dropRepair: 1
 --- !u!1 &1826246240
 GameObject:
   m_ObjectHideFlags: 0
@@ -9932,13 +10382,27 @@ MonoBehaviour:
   minDamageSpeedKmh: 8
   detectRange: 25
   moveSpeed: 2.5
-  stopDistance: 3
+  speedVariation: 0.6
+  turnSpeed: 6
+  separationRadius: 1.4
+  carHalfWidth: 1
+  carHalfLength: 2.2
+  attackDamage: 6
+  attackInterval: 1
+  attackReach: 0.9
+  maxCarSpeedToAttackKmh: 12
   stunTime: 0.8
   flingUp: 5
-  despawnAfter: 4
   carSlowOnKill: 0.08
   carSlowOnBump: 0.4
   hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  respawn: 1
+  hideAfterDeath: 3
+  respawnDelayMin: 4
+  respawnDelayMax: 8
+  spawnDistanceMin: 25
+  spawnDistanceMax: 40
+  groundTag: Ground
 --- !u!23 &1897125383
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -10514,6 +10978,154 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1931381104}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &2020090422
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2020090426}
+  - component: {fileID: 2020090425}
+  - component: {fileID: 2020090424}
+  - component: {fileID: 2020090423}
+  - component: {fileID: 2020090427}
+  m_Layer: 0
+  m_Name: Stalker
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!136 &2020090423
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2020090422}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.5
+  m_Height: 2
+  m_Direction: 1
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!23 &2020090424
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2020090422}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &2020090425
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2020090422}
+  m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &2020090426
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2020090422}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -8.05115, y: 1, z: -18.3}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2020090427
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2020090422}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffa8b472a35564e2aa4c4bfda517b70c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ZombieStalker
+  fuelDropPrefab: {fileID: 140691924481486455, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+  repairDropPrefab: {fileID: 0}
+  animator: {fileID: 0}
+  logStateChanges: 1
+  stats:
+    maxHealth: 120
+    patrolSpeed: 1.5
+    chaseSpeed: 3.4
+    patrolRadius: 10
+    idleTimeMin: 1
+    idleTimeMax: 3
+    detectRange: 35
+    loseRange: 55
+    alertDuration: 1
+    screamRadius: 25
+    attackRange: 3
+    attackDamage: 8
+    attackCooldown: 1.2
+    maxCarSpeedToAttackKmh: 12
+    fuelDropChance: 1
+    repairDropChance: 0.3
 --- !u!1 &2028683866
 GameObject:
   m_ObjectHideFlags: 0
@@ -11594,3 +12206,6 @@ SceneRoots:
   - {fileID: 655664095}
   - {fileID: 1157385696}
   - {fileID: 484412281}
+  - {fileID: 2020090426}
+  - {fileID: 1215654741}
+  - {fileID: 1823208384}

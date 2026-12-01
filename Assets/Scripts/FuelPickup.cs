@@ -8,6 +8,8 @@ public class FuelPickup : MonoBehaviour
     public float fuelAmount = 35f;
     [Tooltip("Seconds until it comes back. 0 = never comes back")]
     public float respawnSeconds = 20f;
+    [Tooltip("Seconds after spawning before it can be picked up (so a zombie's drop isn't grabbed instantly)")]
+    public float pickupDelay = 0f;
     public float spinSpeed = 90f;
     public float bobHeight = 0.15f;
     public float bobSpeed = 2f;
@@ -17,6 +19,7 @@ public class FuelPickup : MonoBehaviour
     private Vector3 startPos;
     private bool available = true;
     private float respawnTimer;
+    private float spawnTime;
 
     private void Awake()
     {
@@ -24,6 +27,7 @@ public class FuelPickup : MonoBehaviour
         col.isTrigger = true;
         renderers = GetComponentsInChildren<Renderer>();
         startPos = transform.position;
+        spawnTime = Time.time;
     }
 
     private void Update()
@@ -42,6 +46,7 @@ public class FuelPickup : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         if (!available || other.attachedRigidbody == null) return;
+        if (Time.time - spawnTime < pickupDelay) return;   // just dropped, wait a moment
 
         CarController car = other.attachedRigidbody.GetComponent<CarController>();
         if (car == null || car.currentFuel >= car.maxFuel) return;   // full tank: leave it for later
