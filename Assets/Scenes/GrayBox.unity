@@ -406,13 +406,27 @@ MonoBehaviour:
   minDamageSpeedKmh: 8
   detectRange: 25
   moveSpeed: 2.5
-  stopDistance: 3
+  speedVariation: 0.6
+  turnSpeed: 6
+  separationRadius: 1.4
+  carHalfWidth: 1
+  carHalfLength: 2.2
+  attackDamage: 6
+  attackInterval: 1
+  attackReach: 0.9
+  maxCarSpeedToAttackKmh: 12
   stunTime: 0.8
   flingUp: 5
-  despawnAfter: 4
   carSlowOnKill: 0.08
   carSlowOnBump: 0.4
   hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  respawn: 1
+  hideAfterDeath: 3
+  respawnDelayMin: 4
+  respawnDelayMax: 8
+  spawnDistanceMin: 25
+  spawnDistanceMax: 40
+  groundTag: Ground
 --- !u!23 &176721324
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -747,13 +761,27 @@ MonoBehaviour:
   minDamageSpeedKmh: 8
   detectRange: 25
   moveSpeed: 2.5
-  stopDistance: 3
+  speedVariation: 0.6
+  turnSpeed: 6
+  separationRadius: 1.4
+  carHalfWidth: 1
+  carHalfLength: 2.2
+  attackDamage: 6
+  attackInterval: 1
+  attackReach: 0.9
+  maxCarSpeedToAttackKmh: 12
   stunTime: 0.8
   flingUp: 5
-  despawnAfter: 4
   carSlowOnKill: 0.08
   carSlowOnBump: 0.4
   hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  respawn: 1
+  hideAfterDeath: 3
+  respawnDelayMin: 4
+  respawnDelayMax: 8
+  spawnDistanceMin: 25
+  spawnDistanceMax: 40
+  groundTag: Ground
 --- !u!23 &269997228
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -1161,6 +1189,8 @@ MonoBehaviour:
   downforceCoefficient: 0.3
   useBuiltInInput: 1
   showDebugHUD: 1
+  steerSmoothTime: 0.15
+  steerRateScale: 0.6
   switchDirectionSpeedKmh: 6
   driftMinSpeedKmh: 20
   driftRearGrip: 0.4
@@ -2091,13 +2121,27 @@ MonoBehaviour:
   minDamageSpeedKmh: 8
   detectRange: 25
   moveSpeed: 2.5
-  stopDistance: 3
+  speedVariation: 0.6
+  turnSpeed: 6
+  separationRadius: 1.4
+  carHalfWidth: 1
+  carHalfLength: 2.2
+  attackDamage: 6
+  attackInterval: 1
+  attackReach: 0.9
+  maxCarSpeedToAttackKmh: 12
   stunTime: 0.8
   flingUp: 5
-  despawnAfter: 4
   carSlowOnKill: 0.08
   carSlowOnBump: 0.4
   hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  respawn: 1
+  hideAfterDeath: 3
+  respawnDelayMin: 4
+  respawnDelayMax: 8
+  spawnDistanceMin: 25
+  spawnDistanceMax: 40
+  groundTag: Ground
 --- !u!23 &428977552
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -5015,13 +5059,27 @@ MonoBehaviour:
   minDamageSpeedKmh: 8
   detectRange: 25
   moveSpeed: 2.5
-  stopDistance: 3
+  speedVariation: 0.6
+  turnSpeed: 6
+  separationRadius: 1.4
+  carHalfWidth: 1
+  carHalfLength: 2.2
+  attackDamage: 6
+  attackInterval: 1
+  attackReach: 0.9
+  maxCarSpeedToAttackKmh: 12
   stunTime: 0.8
   flingUp: 5
-  despawnAfter: 4
   carSlowOnKill: 0.08
   carSlowOnBump: 0.4
   hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  respawn: 1
+  hideAfterDeath: 3
+  respawnDelayMin: 4
+  respawnDelayMax: 8
+  spawnDistanceMin: 25
+  spawnDistanceMax: 40
+  groundTag: Ground
 --- !u!23 &893039153
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -7531,13 +7589,27 @@ MonoBehaviour:
   minDamageSpeedKmh: 8
   detectRange: 25
   moveSpeed: 2.5
-  stopDistance: 3
+  speedVariation: 0.6
+  turnSpeed: 6
+  separationRadius: 1.4
+  carHalfWidth: 1
+  carHalfLength: 2.2
+  attackDamage: 6
+  attackInterval: 1
+  attackReach: 0.9
+  maxCarSpeedToAttackKmh: 12
   stunTime: 0.8
   flingUp: 5
-  despawnAfter: 4
   carSlowOnKill: 0.08
   carSlowOnBump: 0.4
   hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  respawn: 1
+  hideAfterDeath: 3
+  respawnDelayMin: 4
+  respawnDelayMax: 8
+  spawnDistanceMin: 25
+  spawnDistanceMax: 40
+  groundTag: Ground
 --- !u!23 &1423259006
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -8510,13 +8582,27 @@ MonoBehaviour:
   minDamageSpeedKmh: 8
   detectRange: 25
   moveSpeed: 2.5
-  stopDistance: 3
+  speedVariation: 0.6
+  turnSpeed: 6
+  separationRadius: 1.4
+  carHalfWidth: 1
+  carHalfLength: 2.2
+  attackDamage: 6
+  attackInterval: 1
+  attackReach: 0.9
+  maxCarSpeedToAttackKmh: 12
   stunTime: 0.8
   flingUp: 5
-  despawnAfter: 4
   carSlowOnKill: 0.08
   carSlowOnBump: 0.4
   hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  respawn: 1
+  hideAfterDeath: 3
+  respawnDelayMin: 4
+  respawnDelayMax: 8
+  spawnDistanceMin: 25
+  spawnDistanceMax: 40
+  groundTag: Ground
 --- !u!23 &1605861391
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -9018,13 +9104,27 @@ MonoBehaviour:
   minDamageSpeedKmh: 8
   detectRange: 25
   moveSpeed: 2.5
-  stopDistance: 3
+  speedVariation: 0.6
+  turnSpeed: 6
+  separationRadius: 1.4
+  carHalfWidth: 1
+  carHalfLength: 2.2
+  attackDamage: 6
+  attackInterval: 1
+  attackReach: 0.9
+  maxCarSpeedToAttackKmh: 12
   stunTime: 0.8
   flingUp: 5
-  despawnAfter: 4
   carSlowOnKill: 0.08
   carSlowOnBump: 0.4
   hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  respawn: 1
+  hideAfterDeath: 3
+  respawnDelayMin: 4
+  respawnDelayMax: 8
+  spawnDistanceMin: 25
+  spawnDistanceMax: 40
+  groundTag: Ground
 --- !u!23 &1668253484
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -9439,13 +9539,27 @@ MonoBehaviour:
   minDamageSpeedKmh: 8
   detectRange: 25
   moveSpeed: 2.5
-  stopDistance: 3
+  speedVariation: 0.6
+  turnSpeed: 6
+  separationRadius: 1.4
+  carHalfWidth: 1
+  carHalfLength: 2.2
+  attackDamage: 6
+  attackInterval: 1
+  attackReach: 0.9
+  maxCarSpeedToAttackKmh: 12
   stunTime: 0.8
   flingUp: 5
-  despawnAfter: 4
   carSlowOnKill: 0.08
   carSlowOnBump: 0.4
   hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  respawn: 1
+  hideAfterDeath: 3
+  respawnDelayMin: 4
+  respawnDelayMax: 8
+  spawnDistanceMin: 25
+  spawnDistanceMax: 40
+  groundTag: Ground
 --- !u!23 &1803184225
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -9681,13 +9795,27 @@ MonoBehaviour:
   minDamageSpeedKmh: 8
   detectRange: 25
   moveSpeed: 2.5
-  stopDistance: 3
+  speedVariation: 0.6
+  turnSpeed: 6
+  separationRadius: 1.4
+  carHalfWidth: 1
+  carHalfLength: 2.2
+  attackDamage: 6
+  attackInterval: 1
+  attackReach: 0.9
+  maxCarSpeedToAttackKmh: 12
   stunTime: 0.8
   flingUp: 5
-  despawnAfter: 4
   carSlowOnKill: 0.08
   carSlowOnBump: 0.4
   hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  respawn: 1
+  hideAfterDeath: 3
+  respawnDelayMin: 4
+  respawnDelayMax: 8
+  spawnDistanceMin: 25
+  spawnDistanceMax: 40
+  groundTag: Ground
 --- !u!23 &1821724340
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -9932,13 +10060,27 @@ MonoBehaviour:
   minDamageSpeedKmh: 8
   detectRange: 25
   moveSpeed: 2.5
-  stopDistance: 3
+  speedVariation: 0.6
+  turnSpeed: 6
+  separationRadius: 1.4
+  carHalfWidth: 1
+  carHalfLength: 2.2
+  attackDamage: 6
+  attackInterval: 1
+  attackReach: 0.9
+  maxCarSpeedToAttackKmh: 12
   stunTime: 0.8
   flingUp: 5
-  despawnAfter: 4
   carSlowOnKill: 0.08
   carSlowOnBump: 0.4
   hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  respawn: 1
+  hideAfterDeath: 3
+  respawnDelayMin: 4
+  respawnDelayMax: 8
+  spawnDistanceMin: 25
+  spawnDistanceMax: 40
+  groundTag: Ground
 --- !u!23 &1897125383
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -10165,7 +10307,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1904099733}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1602fad87c8a54335945f994fd93fce4, type: 3}
   m_Name: 
@@ -11545,6 +11687,63 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 7b0b0f07117a64060aece7777a39b1a8, type: 3}
+--- !u!1001 &4438217792060488862
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3869900288269900078, guid: 828114e8e9934e745b46a63bbb9159a5, type: 3}
+      propertyPath: m_Name
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 9126916625109397655, guid: 828114e8e9934e745b46a63bbb9159a5, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 1.282
+      objectReference: {fileID: 0}
+    - target: {fileID: 9126916625109397655, guid: 828114e8e9934e745b46a63bbb9159a5, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.021
+      objectReference: {fileID: 0}
+    - target: {fileID: 9126916625109397655, guid: 828114e8e9934e745b46a63bbb9159a5, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -30.83
+      objectReference: {fileID: 0}
+    - target: {fileID: 9126916625109397655, guid: 828114e8e9934e745b46a63bbb9159a5, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9126916625109397655, guid: 828114e8e9934e745b46a63bbb9159a5, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9126916625109397655, guid: 828114e8e9934e745b46a63bbb9159a5, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9126916625109397655, guid: 828114e8e9934e745b46a63bbb9159a5, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9126916625109397655, guid: 828114e8e9934e745b46a63bbb9159a5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9126916625109397655, guid: 828114e8e9934e745b46a63bbb9159a5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9126916625109397655, guid: 828114e8e9934e745b46a63bbb9159a5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 828114e8e9934e745b46a63bbb9159a5, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -11553,6 +11752,7 @@ SceneRoots:
   - {fileID: 410087041}
   - {fileID: 832575519}
   - {fileID: 276991588}
+  - {fileID: 4438217792060488862}
   - {fileID: 428977554}
   - {fileID: 1605861393}
   - {fileID: 269997230}
