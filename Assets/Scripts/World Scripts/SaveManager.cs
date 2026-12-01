@@ -24,8 +24,17 @@ public class SaveManager : MonoBehaviour
     public int BestRunKills => data.bestRunKills;
     public int TotalKills => data.zombiesKilled;
 
-    private void OnEnable() { ZombieDummy.Killed += OnZombieKilled; }
-    private void OnDisable() { ZombieDummy.Killed -= OnZombieKilled; }
+    private void OnEnable()
+    {
+        ZombieDummy.Killed += OnZombieKilled;       // normal zombies
+        ZombieBase.Died += OnSpecialZombieKilled;   // Stalker, Stumbler, Brute
+    }
+
+    private void OnDisable()
+    {
+        ZombieDummy.Killed -= OnZombieKilled;
+        ZombieBase.Died -= OnSpecialZombieKilled;
+    }
 
     private void Start()
     {
@@ -54,7 +63,10 @@ public class SaveManager : MonoBehaviour
         if (TabPressed()) panelVisible = !panelVisible;
     }
 
-    private void OnZombieKilled(ZombieDummy z)
+    private void OnSpecialZombieKilled(ZombieBase z) => CountKill();
+    private void OnZombieKilled(ZombieDummy z) => CountKill();
+
+    private void CountKill()
     {
         if (resetting) return;
         data.zombiesKilled++;
