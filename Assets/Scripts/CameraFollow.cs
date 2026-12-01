@@ -7,9 +7,9 @@ public class CameraFollow : MonoBehaviour
 
     [Header("Camera Positioning")]
     [Tooltip("Distance behind the car.")]
-    public float distance = 6f;
+    public float distance = 3f;
     [Tooltip("Height above the car.")]
-    public float height = 2.5f;
+    public float height = 1.8f;
 
     [Header("Smoothness")]
     [Tooltip("How smoothly the camera catches up to position (higher = faster).")]
