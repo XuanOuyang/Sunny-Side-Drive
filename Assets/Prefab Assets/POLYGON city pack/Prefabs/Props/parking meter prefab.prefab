@@ -44,6 +44,7 @@ GameObject:
   - component: {fileID: 33470066829507536}
   - component: {fileID: 23729390461723732}
   - component: {fileID: 65737834551485358}
+  - component: {fileID: 3351277941846189042}
   m_Layer: 0
   m_Name: parking meter
   m_TagString: Untagged
@@ -144,3 +145,27 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.0021891634, y: 0.0018036366, z: 0.02032038}
   m_Center: {x: 0.0000017613638, y: 0.000083193656, z: 0.01016019}
+--- !u!114 &3351277941846189042
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1490777218985490}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7324600993a809f4894c4122edb22d22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Destructible
+  minBreakSpeedKmh: 3
+  destroyTarget: {fileID: 1321317634356290}
+  breakEffectPrefab: {fileID: 2054803858064431036, guid: 500c1d6ddd48f2c4092af85e4e941eb2, type: 3}
+  effectLifetime: 3
+  brokenPrefab: {fileID: 0}
+  debrisForce: 4
+  brokenLifetime: 8
+  breakSound: {fileID: 8300000, guid: 46c47189b1e0f7040aa502bf5c8cc07d, type: 3}
+  soundVolume: 0.5
+  slowCar: 0.1
+  keepMomentum: 0.85
+  shakeCamera: 1

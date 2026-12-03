@@ -145,6 +145,8 @@ public class CarController : MonoBehaviour
     public bool IsFlipped => isFlipped;
     public int CurrentTrack { get; private set; } = -1;
     public Vector3 Velocity => rb != null ? rb.linearVelocity : Vector3.zero;
+    public Vector3 PreStepVelocity { get; private set; }
+    public Vector3 PreStepAngularVelocity { get; private set; }
 
     public void SetInput(float throttleInput, float steerInput, bool handbrakeInput)
     {
@@ -173,6 +175,15 @@ public class CarController : MonoBehaviour
         Vector3 v = rb.linearVelocity;
         Vector3 flat = new Vector3(v.x, 0f, v.z) * (1f - Mathf.Clamp01(fraction));
         rb.linearVelocity = new Vector3(flat.x, v.y, flat.z);
+    }
+
+    // keep = 1 fully restores the speed from before the impact, 0 changes nothing
+    public void KeepMomentum(float keep)
+    {
+        if (rb == null) return;
+        keep = Mathf.Clamp01(keep);
+        rb.linearVelocity = Vector3.Lerp(rb.linearVelocity, PreStepVelocity, keep);
+        rb.angularVelocity = Vector3.Lerp(rb.angularVelocity, PreStepAngularVelocity, keep);
     }
 
     public void NextTrack()
@@ -490,6 +501,9 @@ public class CarController : MonoBehaviour
     {
         float dt = Time.fixedDeltaTime;
         Vector3 up = transform.up;
+
+        PreStepVelocity = rb.linearVelocity;
+        PreStepAngularVelocity = rb.angularVelocity;
 
         if (recoverRequested) { Recover(); recoverRequested = false; }
 
