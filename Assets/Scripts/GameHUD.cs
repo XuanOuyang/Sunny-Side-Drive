@@ -1,140 +1,347 @@
 using UnityEngine;
+using UnityEngine.UI;
 
-//  - Health and fuel bars at the bottom center
-//  - Speed in the bottom right
-//  - Kills this run + best run in the top left
-//  - Red flash when a zombie hits the car
-//  - "DRIFT", "OUT OF FUEL" and "WRECKED" messages (Enter restarts the run)
+// In-game HUD styled like a car's instrument cluster.
 public class GameHUD : MonoBehaviour
 {
     [SerializeField] private CarController car;
     [SerializeField] private SaveManager saveManager;
     [SerializeField] private bool hideCarDebugText = true;
+    [Tooltip("Size of the dashboard at the bottom. Lower = smaller, so you can see more of the car")]
+    [Range(0.4f, 1f)][SerializeField] private float dashboardScale = 0.7f;
+    [Tooltip("Size of the kills card and pause hint at the top")]
+    [Range(0.4f, 1f)][SerializeField] private float topScale = 0.85f;
 
-    private Color dark = new Color(0.11f, 0.10f, 0.09f, 0.75f);
-    private Color healthColor = new Color(0.85f, 0.25f, 0.2f);
-    private Color fuelColor = new Color(0.95f, 0.65f, 0.15f);
-    private Color emptyColor = new Color(0.3f, 0.28f, 0.25f, 0.9f);
-    private Color driftColor = new Color(0.48f, 0.78f, 0.3f);
+    private Gauge speedo, fuelGauge, healthGauge;
+    private Text[] gearLetters;
+    private Lamp fuelLamp, damageLamp, driftLamp;
+    private Text killsNumber, bestText, driftText;
+    private RectTransform killsCard;
+    private Image hitFlash;
+    private RectTransform wreckedScreen, outOfFuelScreen;
+    private Text wreckedScore;
 
-    private GUIStyle label, bigNumber, smallLabel, centerMsg, centerHint;
+    private int lastKills = -1;
+    private float killPop;
+    private float shownSpeed;
+    private bool shownMph;
 
+    // setup
     private void Start()
     {
         if (car == null) car = FindFirstObjectByType<CarController>();
         if (saveManager == null) saveManager = FindFirstObjectByType<SaveManager>();
         if (car != null && hideCarDebugText) car.showDebugHUD = false;
+        if (FindFirstObjectByType<PauseMenu>() == null) gameObject.AddComponent<PauseMenu>();
+        GameSettings.Apply();
+        Build();
     }
 
+    private void Build()
+    {
+        Transform root = UIKit.CreateCanvas("HUD Canvas", 10).transform;
+
+        // Red flash around the edges when a zombie hits the car
+        hitFlash = UIKit.Img(root, "Hit Flash", UIKit.Vignette, UIKit.WithAlpha(UIKit.Red, 0f));
+        UIKit.Stretch(hitFlash.rectTransform);
+
+        // Instrument cluster (bottom center)
+        var cluster = UIKit.NewRect("Instrument Cluster", root);
+        UIKit.Place(cluster, new Vector2(0.5f, 0f), new Vector2(0, 12), new Vector2(940, 330));
+        cluster.localScale = new Vector3(dashboardScale, dashboardScale, 1f);   // shrinks toward the bottom edge
+        var clusterBg = cluster.gameObject.AddComponent<Image>();
+        clusterBg.sprite = UIKit.Rounded; clusterBg.type = Image.Type.Sliced; clusterBg.color = UIKit.PanelDark;
+        var trim = UIKit.Img(cluster, "Trim", UIKit.Rounded, UIKit.Sun);
+        UIKit.Place(trim.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -10), new Vector2(200, 8));
+
+        speedo = Gauge.Build(cluster, "Speedometer", new Vector2(0, 30), 290f, 8, 4, 62);
+        fuelGauge = Gauge.Build(cluster, "Fuel Gauge", new Vector2(-310, 40), 190f, 4, 2, 36);
+        healthGauge = Gauge.Build(cluster, "Health Gauge", new Vector2(310, 40), 190f, 4, 2, 36);
+        fuelGauge.SetTickLabels(new[] { "E", "", "1/2", "", "F" });
+        healthGauge.SetTickLabels(new[] { "0", "", "", "", "100" });
+        fuelGauge.SetUnit("FUEL");
+        healthGauge.SetUnit("HEALTH");
+        UpdateSpeedLabels();
+
+        // Gear letters under the speed number
+        gearLetters = new Text[3];
+        string[] gears = { "R", "N", "D" };
+        for (int i = 0; i < 3; i++)
+        {
+            gearLetters[i] = UIKit.Label(speedo.root, gears[i], 26, UIKit.Muted);
+            UIKit.Center(gearLetters[i].rectTransform, new Vector2(-36 + i * 36, -134), new Vector2(34, 34));
+        }
+
+        // Warning lights along the bottom of the cluster
+        fuelLamp = Lamp.Build(cluster, "LOW FUEL", new Vector2(-220, 22), UIKit.Orange);
+        damageLamp = Lamp.Build(cluster, "DAMAGE", new Vector2(0, 22), UIKit.Red);
+        driftLamp = Lamp.Build(cluster, "DRIFT", new Vector2(220, 22), UIKit.Green);
+
+        // Kills card (top left) 
+        killsCard = UIKit.NewRect("Kills Card", root);
+        UIKit.Place(killsCard, new Vector2(0f, 1f), new Vector2(30, -30), new Vector2(300, 120));
+        var kbg = killsCard.gameObject.AddComponent<Image>();
+        kbg.sprite = UIKit.Rounded; kbg.type = Image.Type.Sliced; kbg.color = UIKit.PanelDark;
+        var kStripe = UIKit.Img(killsCard, "Stripe", UIKit.Rounded, UIKit.Red);
+        UIKit.Place(kStripe.rectTransform, new Vector2(0f, 0.5f), new Vector2(14, 0), new Vector2(10, 84));
+        Text kLabel = UIKit.Label(killsCard, "ZOMBIES", 22, UIKit.Muted, TextAnchor.UpperLeft);
+        UIKit.Place(kLabel.rectTransform, new Vector2(0f, 1f), new Vector2(40, -14), new Vector2(200, 30));
+        killsNumber = UIKit.Label(killsCard, "0", 60, UIKit.Cream, TextAnchor.MiddleLeft);
+        UIKit.Place(killsNumber.rectTransform, new Vector2(0f, 0f), new Vector2(40, 8), new Vector2(150, 70));
+        bestText = UIKit.Label(killsCard, "BEST 0", 22, UIKit.Sun, TextAnchor.MiddleRight);
+        UIKit.Place(bestText.rectTransform, new Vector2(1f, 0f), new Vector2(-22, 22), new Vector2(140, 30));
+
+        // Pause hint (top right) 
+        var pill = UIKit.Img(root, "Pause Hint", UIKit.Rounded, UIKit.WithAlpha(UIKit.PanelDark, 0.7f));
+        UIKit.Place(pill.rectTransform, new Vector2(1f, 1f), new Vector2(-30, -30), new Vector2(200, 50));
+        pill.rectTransform.localScale = new Vector3(topScale, topScale, 1f);
+        Text pauseHint = UIKit.Label(pill.rectTransform, "ESC  PAUSE", 22, UIKit.Cream);
+        UIKit.Stretch(pauseHint.rectTransform);
+
+        // drift
+        driftText = UIKit.ShadowLabel(root, "DRIFT!", 72, UIKit.Green);
+        UIKit.Place(driftText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -150), new Vector2(600, 100));
+
+        // out of fuel
+        outOfFuelScreen = UIKit.NewRect("Out Of Fuel", root);
+        UIKit.Center(outOfFuelScreen, new Vector2(0, 170), new Vector2(1200, 200));
+        Text oof = UIKit.ShadowLabel(outOfFuelScreen, "OUT OF FUEL", 90, UIKit.Orange);
+        UIKit.Center(oof.rectTransform, new Vector2(0, 30), new Vector2(1200, 110));
+        Text oofHint = UIKit.ShadowLabel(outOfFuelScreen, "Roll into a gas can, or press ENTER to start over", 32, UIKit.Cream);
+        UIKit.Center(oofHint.rectTransform, new Vector2(0, -50), new Vector2(1200, 50));
+
+        // wrecked
+        wreckedScreen = UIKit.NewRect("Wrecked", root);
+        UIKit.Stretch(wreckedScreen);
+        var wdim = UIKit.Img(wreckedScreen, "Dim", UIKit.Square, new Color(0.05f, 0.03f, 0.06f, 0.65f));
+        UIKit.Stretch(wdim.rectTransform);
+        Text wt = UIKit.ShadowLabel(wreckedScreen, "WRECKED", 140, UIKit.Red);
+        UIKit.Center(wt.rectTransform, new Vector2(0, 120), new Vector2(1400, 170));
+        wreckedScore = UIKit.ShadowLabel(wreckedScreen, "", 40, UIKit.Cream);
+        UIKit.Center(wreckedScore.rectTransform, new Vector2(0, 10), new Vector2(1400, 60));
+        Text wHint = UIKit.Label(wreckedScreen, "ENTER  TRY AGAIN        ESC  MENU", 30, UIKit.Sun);
+        UIKit.Center(wHint.rectTransform, new Vector2(0, -80), new Vector2(1400, 50));
+    }
+
+    // every frame
     private void Update()
     {
-        if (car == null || saveManager == null) return;
-        // Enter restarts the run once you're wrecked or out of fuel
-        if ((car.IsWrecked || car.OutOfFuel) && EnterPressed())
+        if (car == null || speedo == null) return;
+        float t = Time.unscaledTime;
+        float dt = Time.unscaledDeltaTime;
+
+        // Speed units can change from the Settings menu
+        if (GameSettings.UseMph != shownMph) UpdateSpeedLabels();
+
+        // speedometer
+        float speed = car.SpeedKmh * (shownMph ? 0.621371f : 1f);
+        shownSpeed = Mathf.Lerp(shownSpeed, speed, 12f * dt);               // smooth needle
+        float speedT = Mathf.Clamp01(shownSpeed / DialMax);
+        Color speedColor = speedT < 0.5f ? Color.Lerp(UIKit.Sun, UIKit.Orange, speedT * 2f)
+                                         : Color.Lerp(UIKit.Orange, UIKit.Red, (speedT - 0.5f) * 2f);
+        speedo.Set(speedT, Mathf.RoundToInt(speed).ToString(), speedColor);
+
+        // Gear: R when rolling backwards, N when stopped, D when moving forward
+        float forward = Vector3.Dot(car.Velocity, car.transform.forward);
+        int gear = car.SpeedKmh < 1f ? 1 : (forward < 0f ? 0 : 2);
+        for (int i = 0; i < 3; i++)
+        {
+            gearLetters[i].color = i == gear ? UIKit.Sun : UIKit.Muted;
+            gearLetters[i].fontSize = i == gear ? 32 : 24;
+        }
+
+        // Fuel + health
+        float fuelT = car.maxFuel > 0f ? Mathf.Clamp01(car.currentFuel / car.maxFuel) : 0f;
+        float hpT = car.maxHealth > 0f ? Mathf.Clamp01(car.currentHealth / car.maxHealth) : 0f;
+        bool lowFuel = fuelT < 0.2f;
+        bool lowHealth = hpT < 0.25f;
+
+        fuelGauge.Set(fuelT, Mathf.CeilToInt(fuelT * 100f) + "%", lowFuel ? UIKit.Red : UIKit.Hex("FFB547"));
+        Color hpColor = hpT > 0.5f ? Color.Lerp(UIKit.Sun, UIKit.Green, (hpT - 0.5f) * 2f)
+                                   : Color.Lerp(UIKit.Red, UIKit.Sun, hpT * 2f);
+        healthGauge.Set(hpT, Mathf.CeilToInt(car.currentHealth).ToString(), hpColor);
+
+        // Warning lights 
+        bool blink = Mathf.Repeat(t, 0.6f) < 0.35f;
+        fuelLamp.Set(lowFuel, lowFuel && fuelT < 0.1f && !blink);
+        damageLamp.Set(lowHealth, lowHealth && !blink);
+        driftLamp.Set(car.IsDrifting, false);
+
+        // Kills 
+        if (saveManager != null)
+        {
+            int kills = saveManager.RunKills;
+            if (lastKills >= 0 && kills > lastKills) killPop = 1f;   // pop on a new kill
+            lastKills = kills;
+            killsNumber.text = kills.ToString();
+            bestText.text = "BEST " + saveManager.BestRunKills;
+        }
+        killPop = Mathf.MoveTowards(killPop, 0f, dt * 3f);
+        float pop = topScale * (1f + 0.18f * Mathf.Sin(killPop * Mathf.PI));
+        killsCard.localScale = new Vector3(pop, pop, 1f);
+        killsNumber.color = Color.Lerp(UIKit.Cream, UIKit.Sun, killPop);
+
+        // Hit flash / low health pulse 
+        float sinceHit = Time.time - car.LastDamageTime;
+        float flash = sinceHit < 0.4f ? 0.55f * (1f - sinceHit / 0.4f) : 0f;
+        float pulse = lowHealth && !car.IsWrecked ? 0.18f + 0.12f * Mathf.Sin(t * 5f) : 0f;
+        hitFlash.color = UIKit.WithAlpha(UIKit.Red, Mathf.Max(flash, pulse));
+
+        // Messages 
+        driftText.gameObject.SetActive(car.IsDrifting && !car.IsWrecked);
+        if (car.IsDrifting)
+        {
+            float ds = 1f + 0.06f * Mathf.Sin(t * 12f);
+            driftText.rectTransform.localScale = new Vector3(ds, ds, 1f);
+        }
+
+        wreckedScreen.gameObject.SetActive(car.IsWrecked);
+        outOfFuelScreen.gameObject.SetActive(car.OutOfFuel && !car.IsWrecked);
+        if (car.IsWrecked && saveManager != null)
+            wreckedScore.text = "ZOMBIES THIS RUN: " + saveManager.RunKills + "     BEST: " + saveManager.BestRunKills;
+
+        // Enter restarts once the run is over
+        if ((car.IsWrecked || car.OutOfFuel) && !PauseMenu.IsPaused && UIKit.EnterPressed() && saveManager != null)
             saveManager.RestartRun();
     }
 
-    private static bool EnterPressed()
+    // Dial goes to 160 km/h or 120 mph
+    private float DialMax => shownMph ? 120f : 160f;
+
+    private void UpdateSpeedLabels()
     {
-#if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
-        var k = UnityEngine.InputSystem.Keyboard.current;
-        return k != null && (k.enterKey.wasPressedThisFrame || k.numpadEnterKey.wasPressedThisFrame);
-#else
-        return Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter);
-#endif
+        shownMph = GameSettings.UseMph;
+        string[] labels = new string[9];
+        for (int i = 0; i <= 8; i++) labels[i] = Mathf.RoundToInt(DialMax * i / 8f).ToString();
+        speedo.SetTickLabels(labels);
+        speedo.SetUnit(shownMph ? "MPH" : "KM/H");
     }
 
-    private void MakeStyles(float s)
+    // Gauge (dial with needle) 
+    private class Gauge
     {
-        label = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(22 * s), fontStyle = FontStyle.Bold };
-        label.normal.textColor = Color.white;
-        smallLabel = new GUIStyle(label) { fontSize = Mathf.RoundToInt(18 * s) };
-        bigNumber = new GUIStyle(label) { fontSize = Mathf.RoundToInt(64 * s), alignment = TextAnchor.LowerRight };
-        centerMsg = new GUIStyle(label) { fontSize = Mathf.RoundToInt(52 * s), alignment = TextAnchor.MiddleCenter };
-        centerHint = new GUIStyle(smallLabel) { fontSize = Mathf.RoundToInt(22 * s), alignment = TextAnchor.MiddleCenter };
+        private const float Sweep = 270f;   // dial goes from -135 deg (bottom left) to +135 deg (bottom right)
+
+        public RectTransform root;
+        private Image valueArc;
+        private RectTransform needle;
+        private Text valueText, unitText;
+        private Text[] tickLabels;
+        private float radius;
+
+        public static Gauge Build(Transform parent, string name, Vector2 pos, float size, int majorTicks, int minorPerMajor, int valueFontSize)
+        {
+            var g = new Gauge();
+            g.radius = size * 0.5f;
+            g.root = UIKit.NewRect(name, parent);
+            UIKit.Center(g.root, pos, new Vector2(size, size));
+
+            var face = UIKit.Img(g.root, "Face", UIKit.Circle, UIKit.PanelMid);
+            UIKit.Stretch(face.rectTransform);
+            var rim = UIKit.Img(g.root, "Rim", UIKit.ThinRing, UIKit.WithAlpha(UIKit.Cream, 0.15f));
+            UIKit.Stretch(rim.rectTransform);
+
+            // background track + colored value arc
+            MakeArc(g.root, "Track", size * 0.88f, UIKit.WithAlpha(Color.white, 0.10f)).fillAmount = Sweep / 360f;
+            g.valueArc = MakeArc(g.root, "Value", size * 0.88f, UIKit.Sun);
+
+            // tick marks
+            int count = majorTicks * minorPerMajor;
+            for (int i = 0; i <= count; i++)
+            {
+                bool major = i % minorPerMajor == 0;
+                float angle = -Sweep / 2f + Sweep * i / count;
+                var holder = UIKit.NewRect("Tick", g.root);
+                UIKit.Center(holder, Vector2.zero, Vector2.zero);
+                holder.localEulerAngles = new Vector3(0f, 0f, -angle);
+                float len = major ? size * 0.09f : size * 0.05f;
+                var tick = UIKit.Img(holder, "Mark", UIKit.Square, major ? UIKit.Cream : UIKit.WithAlpha(UIKit.Cream, 0.5f));
+                UIKit.Center(tick.rectTransform, new Vector2(0f, g.radius * 0.80f - len / 2f), new Vector2(major ? 4f : 2f, len));
+            }
+
+            // numbers around the dial (one per major tick)
+            g.tickLabels = new Text[majorTicks + 1];
+            for (int i = 0; i <= majorTicks; i++)
+            {
+                float a = (-Sweep / 2f + Sweep * i / majorTicks) * Mathf.Deg2Rad;
+                float r = g.radius * 0.56f;
+                Text lbl = UIKit.Label(g.root, "", Mathf.RoundToInt(size * 0.075f), UIKit.WithAlpha(UIKit.Cream, 0.8f));
+                UIKit.Center(lbl.rectTransform, new Vector2(Mathf.Sin(a) * r, Mathf.Cos(a) * r), new Vector2(60, 30));
+                g.tickLabels[i] = lbl;
+            }
+
+            // needle + center cap
+            g.needle = UIKit.Img(g.root, "Needle", UIKit.Rounded, UIKit.Red).rectTransform;
+            g.needle.anchorMin = g.needle.anchorMax = new Vector2(0.5f, 0.5f);
+            g.needle.pivot = new Vector2(0.5f, 0.12f);
+            g.needle.anchoredPosition = Vector2.zero;
+            g.needle.sizeDelta = new Vector2(Mathf.Max(6f, size * 0.03f), g.radius * 0.82f);
+            var cap = UIKit.Img(g.root, "Cap", UIKit.Circle, UIKit.Cream);
+            UIKit.Center(cap.rectTransform, Vector2.zero, new Vector2(size * 0.1f, size * 0.1f));
+
+            // big number + unit in the open space at the bottom of the dial
+            g.valueText = UIKit.Label(g.root, "0", valueFontSize, UIKit.Cream);
+            UIKit.Center(g.valueText.rectTransform, new Vector2(0, -g.radius * 0.36f), new Vector2(size, valueFontSize + 10));
+            g.unitText = UIKit.Label(g.root, "", Mathf.RoundToInt(size * 0.075f), UIKit.Muted);
+            UIKit.Center(g.unitText.rectTransform, new Vector2(0, -g.radius * 0.70f), new Vector2(size, 30));
+            return g;
+        }
+
+        // A ring filled clockwise from the bottom-left
+        private static Image MakeArc(Transform parent, string name, float size, Color color)
+        {
+            var arc = UIKit.Img(parent, name, UIKit.Ring, color);
+            UIKit.Center(arc.rectTransform, Vector2.zero, new Vector2(size, size));
+            arc.type = Image.Type.Filled;
+            arc.fillMethod = Image.FillMethod.Radial360;
+            arc.fillOrigin = (int)Image.Origin360.Bottom;
+            arc.fillClockwise = true;
+            arc.rectTransform.localEulerAngles = new Vector3(0f, 0f, -45f);   // start at bottom-left
+            arc.fillAmount = 0f;
+            return arc;
+        }
+
+        public void SetTickLabels(string[] labels)
+        {
+            for (int i = 0; i < tickLabels.Length; i++)
+                tickLabels[i].text = i < labels.Length ? labels[i] : "";
+        }
+
+        public void SetUnit(string unit) => unitText.text = unit;
+
+        public void Set(float t, string value, Color color)
+        {
+            t = Mathf.Clamp01(t);
+            valueArc.fillAmount = t * Sweep / 360f;
+            valueArc.color = color;
+            needle.localEulerAngles = new Vector3(0f, 0f, -(-Sweep / 2f + Sweep * t));
+            valueText.text = value;
+        }
     }
 
-    private void OnGUI()
+    // Warning light
+    private class Lamp
     {
-        if (car == null) return;
+        private Image bg;
+        private Text label;
+        private Color onColor;
 
-        float s = Screen.height / 1080f;   // scale everything with screen size
-        MakeStyles(s);
-
-        // Red flash when hit 
-        float sinceHit = Time.time - car.LastDamageTime;
-        if (sinceHit < 0.35f)
-            DrawRect(new Rect(0, 0, Screen.width, Screen.height), new Color(0.8f, 0.05f, 0.05f, 0.25f * (1f - sinceHit / 0.35f)));
-
-        // Health + fuel (bottom center)
-        float barW = 420 * s, barH = 22 * s, pad = 16 * s;
-        float panelW = barW + pad * 2;
-        float panelH = (barH + 30 * s) * 2 + pad * 2;
-        float px = (Screen.width - panelW) / 2f;
-        float py = Screen.height - panelH - 24 * s;
-        DrawRect(new Rect(px, py, panelW, panelH), dark);
-
-        float y = py + pad;
-        bool lowHealth = car.currentHealth / car.maxHealth < 0.25f && !car.IsWrecked;
-        DrawBar(px + pad, y, barW, barH, "HEALTH", car.currentHealth, car.maxHealth, healthColor, lowHealth);
-        y += barH + 30 * s;
-        bool lowFuel = car.currentFuel / car.maxFuel < 0.2f && !car.OutOfFuel;
-        DrawBar(px + pad, y, barW, barH, "FUEL", car.currentFuel, car.maxFuel, fuelColor, lowFuel);
-
-        // Speed (bottom right)
-        float spW = 260 * s;
-        GUI.Label(new Rect(Screen.width - spW - 32 * s, Screen.height - 110 * s, spW, 80 * s), car.SpeedKmh.ToString("0"), bigNumber);
-        GUIStyle unit = new GUIStyle(smallLabel) { alignment = TextAnchor.UpperRight };
-        GUI.Label(new Rect(Screen.width - spW - 32 * s, Screen.height - 34 * s, spW, 30 * s), "km/h", unit);
-
-        // Kills (top left) 
-        if (saveManager != null)
+        public static Lamp Build(Transform parent, string text, Vector2 pos, Color onColor)
         {
-            DrawRect(new Rect(20 * s, 20 * s, 300 * s, 50 * s), dark);
-            GUI.Label(new Rect(36 * s, 28 * s, 290 * s, 40 * s),
-                      "KILLS  " + saveManager.RunKills + "     BEST  " + saveManager.BestRunKills, label);
+            var l = new Lamp { onColor = onColor };
+            l.bg = UIKit.Img(parent, text + " Lamp", UIKit.Rounded, UIKit.PanelMid);
+            UIKit.Place(l.bg.rectTransform, new Vector2(0.5f, 0f), pos, new Vector2(170, 40));
+            l.bg.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            l.label = UIKit.Label(l.bg.rectTransform, text, 20, UIKit.Muted);
+            UIKit.Stretch(l.label.rectTransform);
+            return l;
         }
 
-        // Messages (center)
-        if (car.IsWrecked)
+        public void Set(bool on, bool dimmed)
         {
-            DrawRect(new Rect(0, 0, Screen.width, Screen.height), new Color(0f, 0f, 0f, 0.45f));
-            GUI.Label(new Rect(0, Screen.height * 0.3f, Screen.width, 70 * s), "WRECKED", centerMsg);
-            string score = saveManager != null ? "Kills this run: " + saveManager.RunKills + "   Best: " + saveManager.BestRunKills : "";
-            GUI.Label(new Rect(0, Screen.height * 0.3f + 70 * s, Screen.width, 34 * s), score, centerHint);
-            GUI.Label(new Rect(0, Screen.height * 0.3f + 110 * s, Screen.width, 34 * s), "Press Enter to try again", centerHint);
+            bool lit = on && !dimmed;
+            bg.color = lit ? onColor : UIKit.PanelMid;
+            label.color = lit ? UIKit.Ink : UIKit.WithAlpha(UIKit.Muted, 0.7f);
         }
-        else if (car.OutOfFuel)
-        {
-            GUI.Label(new Rect(0, Screen.height * 0.3f, Screen.width, 70 * s), "OUT OF FUEL", centerMsg);
-            GUI.Label(new Rect(0, Screen.height * 0.3f + 70 * s, Screen.width, 34 * s),
-                      "Roll into a gas can, or press Enter to start over", centerHint);
-        }
-        else if (car.IsDrifting)
-        {
-            GUIStyle drift = new GUIStyle(centerMsg);
-            drift.normal.textColor = driftColor;
-            GUI.Label(new Rect(0, Screen.height * 0.22f, Screen.width, 70 * s), "DRIFT!", drift);
-        }
-    }
-
-    private void DrawBar(float x, float y, float w, float h, string name, float value, float max, Color fill, bool flash)
-    {
-        float pct = max > 0f ? Mathf.Clamp01(value / max) : 0f;
-        float labelH = 26 * (h / 22f);
-        GUI.Label(new Rect(x, y, w, labelH), name + "  " + Mathf.CeilToInt(value), smallLabel);
-        DrawRect(new Rect(x, y + labelH, w, h), emptyColor);
-
-        Color c = fill;
-        if (flash && Mathf.Repeat(Time.time, 0.6f) < 0.3f) c = Color.white;   // blink when low
-        DrawRect(new Rect(x, y + labelH, w * pct, h), c);
-    }
-
-    private static void DrawRect(Rect r, Color c)
-    {
-        Color old = GUI.color;
-        GUI.color = c;
-        GUI.DrawTexture(r, Texture2D.whiteTexture);
-        GUI.color = old;
     }
 }

@@ -808,6 +808,7 @@ GameObject:
   - component: {fileID: 121051919561742862}
   - component: {fileID: 1370247943231051896}
   - component: {fileID: 7467130995350288835}
+  - component: {fileID: -5472059826092308233}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -880,12 +881,16 @@ MonoBehaviour:
   steerReturnRate: 200
   tireFriction: 4
   slipStiffness: 0.5
+  airGravityMultiplier: 2
+  groundGravityMultiplier: 1.2
   dragCoefficient: 0.45
   downforceCoefficient: 0.3
   useBuiltInInput: 1
   showDebugHUD: 1
   steerSmoothTime: 0.15
   steerRateScale: 0.6
+  steeringStrength: 0.7
+  maxTurnRateDeg: 110
   switchDirectionSpeedKmh: 6
   driftMinSpeedKmh: 20
   driftRearGrip: 0.4
@@ -939,8 +944,42 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 72f621f19069042089c15cb347d1f20d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CarRamDamage
+  hitbox: {fileID: 0}
   damagePerKmh: 3
   minDamageSpeedKmh: 8
   hitCooldown: 0.4
   slowOnKill: 0.08
   slowOnBump: 0.4
+  hitSounds: []
+  killSounds: []
+  minVolume: 0.5
+  maxVolume: 1
+  maxVolumeSpeedKmh: 60
+  pitchRange: {x: 0.9, y: 1.1}
+  hitVfxPrefab: {fileID: 0}
+  killVfxPrefab: {fileID: 0}
+  vfxLocalOffset: {x: 0, y: 0.5, z: 2}
+  vfxLifetime: 2
+--- !u!114 &-5472059826092308233
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9029460633017007833}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ddeeb66e03767472999a2c46e194a1e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarDamageEffects
+  smokeOffset: {x: 0, y: 0.35, z: 0.55}
+  headlightOffset: {x: 0.25, y: 0.22, z: 1}
+  smokeStartsAt: 0.5
+  criticalAt: 0.25
+  particleMaterial: {fileID: 0}
+  lightSmokeRate: 6
+  heavySmokeRate: 40
+  headlightColor: {r: 1, g: 0.95, b: 0.8, a: 1}
+  headlightIntensity: 3
+  headlightRange: 18
+  bulbSize: 0.1
