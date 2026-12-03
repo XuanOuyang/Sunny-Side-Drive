@@ -44,6 +44,7 @@ GameObject:
   - component: {fileID: 33524568332707718}
   - component: {fileID: 23455444179275346}
   - component: {fileID: 64873564767777878}
+  - component: {fileID: 4476305715121609430}
   m_Layer: 0
   m_Name: Power_poles
   m_TagString: Untagged
@@ -145,3 +146,26 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 327ef2749f303f14281a5cde50b1a03f, type: 3}
+--- !u!114 &4476305715121609430
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1967754855026818}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7324600993a809f4894c4122edb22d22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Destructible
+  minBreakSpeedKmh: 4
+  destroyTarget: {fileID: 1602893936317476}
+  breakEffectPrefab: {fileID: 85941164691198867, guid: bad3cf055489f0e4e9cd51bd9cdb7008, type: 3}
+  effectLifetime: 3
+  brokenPrefab: {fileID: 0}
+  debrisForce: 4
+  brokenLifetime: 8
+  breakSound: {fileID: 8300000, guid: 46c47189b1e0f7040aa502bf5c8cc07d, type: 3}
+  soundVolume: 0.5
+  slowCar: 0.1
+  shakeCamera: 1

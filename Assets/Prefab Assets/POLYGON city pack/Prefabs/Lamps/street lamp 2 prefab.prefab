@@ -109,6 +109,7 @@ GameObject:
   - component: {fileID: 33605661506549380}
   - component: {fileID: 23556876736857538}
   - component: {fileID: 64336747843363168}
+  - component: {fileID: 1471160052653587355}
   m_Layer: 0
   m_Name: street lamp 2
   m_TagString: Untagged
@@ -212,6 +213,29 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: c676bc2cbcce204439e758464c03bcc1, type: 3}
+--- !u!114 &1471160052653587355
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1637200520728134}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7324600993a809f4894c4122edb22d22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Destructible
+  minBreakSpeedKmh: 15
+  destroyTarget: {fileID: 1879644038180034}
+  breakEffectPrefab: {fileID: 3042519775331041172, guid: 841004c4c6a39e244abe2257394de913, type: 3}
+  effectLifetime: 3
+  brokenPrefab: {fileID: 0}
+  debrisForce: 4
+  brokenLifetime: 8
+  breakSound: {fileID: 8300000, guid: 46c47189b1e0f7040aa502bf5c8cc07d, type: 3}
+  soundVolume: 0.5
+  slowCar: 0.1
+  shakeCamera: 1
 --- !u!1 &1879644038180034
 GameObject:
   m_ObjectHideFlags: 0
