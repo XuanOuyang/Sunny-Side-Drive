@@ -1,67 +1,41 @@
-using System;
 using UnityEngine;
 
-/// BRUTE: the tank.
-/// Slow and armored (takes half damage). When the car is at medium range it plants its feet,
-/// glows red and swells up (the telegraph), then CHARGES in a straight line.
-///   - If the charge hits the car: big damage and a shove.
-///   - If it misses: it's stunned for a few seconds and its armor is gone. That's your chance.
-
-public class ZombieBrute : ZombieBase
+/// BRUTE: a ZombieNew that takes half damage and charges.
+/// When the car is at medium range it plants its feet, glows red and swells (the telegraph),
+/// then charges in a straight line.
+///   - Hit the car: big damage and a shove.
+///   - Miss (or hit a wall): stunned, armor off. That's your chance.
+/// Set Max Health, Move Speed, Attack Damage and Attack Interval in the inspector for the
+/// Brute's size and close-range melee, as on any ZombieNew.
+public class ZombieNewBrute : ZombieNew
 {
-    // data
-    [Serializable]
-    public class Stats
-    {
-        [Header("Health / Armor")]
-        public float maxHealth = 300f;
-        [Tooltip("Damage taken normally (0.5 = half). Stunned = full damage.")]
-        [Range(0.1f, 1f)] public float armorMultiplier = 0.5f;
+    [Header("Brute armor")]
+    [Tooltip("Damage taken normally (0.5 = half). Stunned = full damage.")]
+    [Range(0.1f, 1f)] public float armorMultiplier = 0.5f;
 
-        [Header("Movement")]
-        public float chaseSpeed = 1.8f;
+    [Header("Brute charge")]
+    public float chargeMinRange = 6f;
+    public float chargeMaxRange = 16f;
+    [Tooltip("Telegraph time: it glows red and swells before charging")]
+    public float windUpTime = 1f;
+    [Tooltip("How much it swells during the wind-up (0.15 = 15% bigger)")]
+    public float windUpSwell = 0.15f;
+    public float chargeSpeed = 12f;
+    public float chargeDuration = 1.3f;
+    public float chargeCooldown = 5f;
+    public float chargeHitDistance = 2.6f;
+    public float chargeDamage = 25f;
+    [Tooltip("How hard the charge shoves the car (m/s)")]
+    public float chargeShove = 7f;
+    [Tooltip("Missed charge = stunned this long, armor off")]
+    public float stunnedTime = 2.5f;
+    public Color windUpColor = new Color(1f, 0.1f, 0.05f);
+    public Color stunnedColor = new Color(0.4f, 0.6f, 1f);
 
-        [Header("Senses")]
-        public float detectRange = 25f;
-        public float loseRange = 40f;
-
-        [Header("Charge")]
-        public float chargeMinRange = 6f;
-        public float chargeMaxRange = 16f;
-        [Tooltip("Telegraph time: it glows red and swells before charging")]
-        public float windUpTime = 1.0f;
-        public float chargeSpeed = 12f;
-        public float chargeDuration = 1.3f;
-        public float chargeCooldown = 5f;
-        public float chargeHitDistance = 2.6f;
-        public float chargeDamage = 25f;
-        [Tooltip("How hard the charge shoves the car (m/s)")]
-        public float chargeShove = 7f;
-        public float stunnedTime = 2.5f;
-
-        [Header("Slam (close attack)")]
-        public float slamRange = 3.2f;
-        public float slamDamage = 12f;
-        public float slamCooldown = 2f;
-        public float maxCarSpeedToSlamKmh = 12f;
-
-        [Header("Drops")]
-        public bool dropFuel = true;
-        public bool dropRepair = true;
-    }
-
-    public Stats stats = new Stats();
-    protected override float MaxHealth => stats.maxHealth;
-
-    // state machine
-    public enum State { Idle, Chase, WindUp, Charge, Stunned, Slam, Dead }
-    public State CurrentState { get; private set; } = State.Idle;
-
-    private float stateTimer;
-    private float chargeCooldownTimer;
-    private float slamTimer;
-    private Vector3 chargeDirection;
-    private bool chargeHit;
+    private enum BruteState { Normal, WindUp, Charge, Stunned }
+    private BruteState bs = BruteState.Normal;
+    private float timer, cooldownTimer;
+    private Vector3 chargeDir;
     private Vector3 baseScale;
 
     protected override void Awake()
@@ -70,143 +44,122 @@ public class ZombieBrute : ZombieBase
         baseScale = transform.localScale;
     }
 
-    protected override void Start()
+    // Runs every physics tick before the normal roam/chase. Returning false = normal zombie behaviour.
+    protected override bool TakeOverBehaviour(ref Vector3 pos, float dt, out float animSpeed)
     {
-        base.Start();
-        ChangeState(State.Idle);
-    }
+        animSpeed = 0f;
+        if (cooldownTimer > 0f) cooldownTimer -= dt;
 
-    private void FixedUpdate()
-    {
-        if (!HasCar || CurrentState == State.Dead) return;
-        float dt = Time.fixedDeltaTime;
-        float distToCar = DistanceToCar();
-        if (chargeCooldownTimer > 0f) chargeCooldownTimer -= dt;
-
-        switch (CurrentState)
+        switch (bs)
         {
-            case State.Idle:
-                StandStill();
-                if (distToCar < stats.detectRange) ChangeState(State.Chase);
-                break;
+            case BruteState.Normal:
+                if (!ChargeReady(pos)) return false;
+                Enter(BruteState.WindUp);
+                return true;
 
-            case State.Chase:
-                MoveTo(carTransform.position, stats.chaseSpeed, stats.slamRange * 0.8f);
-                bool chargeReady = chargeCooldownTimer <= 0f
-                                   && distToCar >= stats.chargeMinRange && distToCar <= stats.chargeMaxRange;
-                if (chargeReady) ChangeState(State.WindUp);
-                else if (distToCar <= stats.slamRange) ChangeState(State.Slam);
-                else if (distToCar > stats.loseRange) ChangeState(State.Idle);
-                break;
+            case BruteState.WindUp:
+            {
+                // stand still, face the car, swell up
+                Vector3 face = Flat(car.position - pos);
+                if (face.sqrMagnitude > 0.001f) RotateTowards(face.normalized, dt);
 
-            case State.WindUp:
-                // face the car, glow red, swell up
-                StandStill();
-                FaceCar(10f);
-                stateTimer -= dt;
-                float t = 1f - stateTimer / stats.windUpTime;
-                transform.localScale = baseScale * (1f + 0.15f * t);
-                if (stateTimer <= 0f) ChangeState(State.Charge);
-                break;
+                timer -= dt;
+                float t = 1f - Mathf.Clamp01(timer / Mathf.Max(0.01f, windUpTime));
+                transform.localScale = baseScale * (1f + windUpSwell * t);
 
-            case State.Charge:
-                MoveInDirection(chargeDirection, stats.chargeSpeed);
-                stateTimer -= dt;
-                if (!chargeHit && distToCar <= stats.chargeHitDistance) HitCarWithCharge();
-                if (chargeHit) ChangeState(distToCar <= stats.slamRange ? State.Slam : State.Chase);
-                else if (stateTimer <= 0f) ChangeState(State.Stunned);   // missed
-                break;
+                if (timer <= 0f) Enter(BruteState.Charge);
+                return true;
+            }
 
-            case State.Stunned:
-                StandStill();
-                stateTimer -= dt;
+            case BruteState.Charge:
+            {
+                // straight line in the direction locked in at the start: step aside and it misses
+                bool wallAhead = Blocked(pos + Vector3.up * 0.4f, chargeDir);
+                if (!wallAhead) pos += chargeDir * chargeSpeed * dt;
+                RotateTowards(chargeDir, dt);
+                timer -= dt;
+                animSpeed = 1f;
+
+                if (!carCtrl.IsWrecked && Flat(car.position - pos).magnitude <= chargeHitDistance)
+                {
+                    HitCar();
+                    Enter(BruteState.Normal);
+                }
+                else if (wallAhead || timer <= 0f)
+                {
+                    Enter(BruteState.Stunned);   // missed
+                }
+                return true;
+            }
+
+            case BruteState.Stunned:
+                timer -= dt;
                 // wobble so you can see it's dazed
                 rb.MoveRotation(rb.rotation * Quaternion.Euler(0f, Mathf.Sin(Time.time * 20f) * 2f, 0f));
-                if (stateTimer <= 0f) ChangeState(State.Chase);
-                break;
-
-            case State.Slam:
-                StandStill();
-                FaceCar();
-                slamTimer -= dt;
-                if (slamTimer <= 0f && TryHitCar(stats.slamDamage, stats.maxCarSpeedToSlamKmh))
-                    slamTimer = stats.slamCooldown;
-                if (distToCar > stats.slamRange * 1.3f) ChangeState(State.Chase);
-                break;
+                if (timer <= 0f) Enter(BruteState.Normal);
+                return true;
         }
+        return false;
     }
 
-    private void ChangeState(State next)
+    private bool ChargeReady(Vector3 pos)
     {
-        LogState(CurrentState.ToString(), next.ToString());
-        State previous = CurrentState;
-        CurrentState = next;
+        if (!IsAware || cooldownTimer > 0f || carCtrl == null || carCtrl.IsWrecked) return false;
+        float d = Flat(car.position - pos).magnitude;
+        return d >= chargeMinRange && d <= chargeMaxRange;
+    }
 
-        if (previous == State.WindUp) transform.localScale = baseScale;   // shrink back after the telegraph
+    private void Enter(BruteState next)
+    {
+        if (bs == BruteState.WindUp) transform.localScale = baseScale;   // shrink back after the telegraph
+        bs = next;
 
         switch (next)
         {
-            case State.WindUp:
-                stateTimer = stats.windUpTime;
-                Flash(new Color(1f, 0.1f, 0.05f), stats.windUpTime);   // red glow = "charge incoming"
+            case BruteState.WindUp:
+                timer = windUpTime;
+                Flash(windUpColor, windUpTime);        // red = "charge incoming"
                 SetAnimTrigger("WindUp");
                 break;
-            case State.Charge:
-                // Locks in its direction: if you move out of the way, it misses
-                chargeDirection = Flat(carTransform.position - transform.position).normalized;
-                stateTimer = stats.chargeDuration;
-                chargeHit = false;
-                chargeCooldownTimer = stats.chargeCooldown;
+
+            case BruteState.Charge:
+            {
+                Vector3 dir = Flat(car.position - transform.position);
+                chargeDir = dir.sqrMagnitude > 0.0001f ? dir.normalized : Flat(transform.forward).normalized;
+                timer = chargeDuration;
+                cooldownTimer = chargeCooldown;
                 SetAnimTrigger("Charge");
                 break;
-            case State.Stunned:
-                stateTimer = stats.stunnedTime;
-                Flash(new Color(0.4f, 0.6f, 1f), 0.5f);   // blue = "vulnerable"
+            }
+
+            case BruteState.Stunned:
+                timer = stunnedTime;
+                Flash(stunnedColor, 0.5f);             // blue = "vulnerable"
                 SetAnimTrigger("Stunned");
-                break;
-            case State.Slam:
-                slamTimer = 0.5f;
                 break;
         }
     }
 
-    private void HitCarWithCharge()
+    private void HitCar()
     {
-        chargeHit = true;
-        if (car.IsWrecked) return;
-        car.TakeDamage(stats.chargeDamage);
-        if (carRb != null) carRb.AddForce(chargeDirection * stats.chargeShove + Vector3.up * 2f, ForceMode.VelocityChange);
+        carCtrl.TakeDamage(chargeDamage);
+        if (carRb != null)
+            carRb.AddForce(chargeDir * chargeShove + Vector3.up * 2f, ForceMode.VelocityChange);
         CameraFollow.Shake(0.35f, 0.3f);
         SetAnimTrigger("Attack");
-        if (logStateChanges) Debug.Log(name + " charge HIT the car!");
     }
 
-    // Armor: half damage unless stunned
     protected override float ModifyIncomingDamage(float amount)
-    {
-        return CurrentState == State.Stunned ? amount : amount * stats.armorMultiplier;
-    }
+        => bs == BruteState.Stunned ? amount : amount * armorMultiplier;
 
-    // Too tough to be bothered by small hits; just turns toward the car
-    protected override void OnHurt(Vector3 hitVelocity)
-    {
-        if (CurrentState == State.Idle) ChangeState(State.Chase);
-    }
+    protected override bool CanBeStaggered => false;   // too heavy to be knocked around
 
-    public override void HearAlert(Vector3 source)
-    {
-        if (CurrentState == State.Idle) ChangeState(State.Chase);
-    }
+    // don't paint over the red / blue telegraph glow with the hit flash
+    protected override bool SuppressHitFlash => bs == BruteState.WindUp || bs == BruteState.Stunned;
 
     protected override void OnDeath()
     {
         transform.localScale = baseScale;
-        ChangeState(State.Dead);
-    }
-
-    protected override void DropLoot()
-    {
-        if (stats.dropFuel) SpawnDrop(true, new Vector3(-0.8f, 0f, 0f));
-        if (stats.dropRepair) SpawnDrop(false, new Vector3(0.8f, 0f, 0f));
+        bs = BruteState.Normal;
     }
 }

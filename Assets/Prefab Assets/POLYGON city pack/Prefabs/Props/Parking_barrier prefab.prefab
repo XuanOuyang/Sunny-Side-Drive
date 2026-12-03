@@ -44,6 +44,7 @@ GameObject:
   - component: {fileID: 33264077409791108}
   - component: {fileID: 23311053643356628}
   - component: {fileID: 65493770882244690}
+  - component: {fileID: 4669080921700496688}
   m_Layer: 0
   m_Name: Barrier
   m_TagString: Untagged
@@ -147,6 +148,30 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.00059662515, y: 0.019350389, z: 0.0010590664}
   m_Center: {x: -0.0001399144, y: -0.007947587, z: -5.647091e-17}
+--- !u!114 &4669080921700496688
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1681190165559068}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7324600993a809f4894c4122edb22d22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Destructible
+  minBreakSpeedKmh: 3
+  destroyTarget: {fileID: 1984630016570690}
+  breakEffectPrefab: {fileID: 0}
+  effectLifetime: 3
+  brokenPrefab: {fileID: 0}
+  debrisForce: 4
+  brokenLifetime: 8
+  breakSound: {fileID: 0}
+  soundVolume: 0.5
+  slowCar: 0.1
+  keepMomentum: 0.85
+  shakeCamera: 1
 --- !u!1 &1984630016570690
 GameObject:
   m_ObjectHideFlags: 0
@@ -159,6 +184,7 @@ GameObject:
   - component: {fileID: 33038163512055292}
   - component: {fileID: 23686140622228696}
   - component: {fileID: 65388140836462866}
+  - component: {fileID: 5565245688288468474}
   m_Layer: 0
   m_Name: Parking_barrier
   m_TagString: Untagged
@@ -261,3 +287,27 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.002478077, y: 0.003484562, z: 0.008814187}
   m_Center: {x: 0.0014254774, y: 0.0016724451, z: 0.0044070934}
+--- !u!114 &5565245688288468474
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1984630016570690}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7324600993a809f4894c4122edb22d22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Destructible
+  minBreakSpeedKmh: 3
+  destroyTarget: {fileID: 1087036404678156}
+  breakEffectPrefab: {fileID: 2054803858064431036, guid: 500c1d6ddd48f2c4092af85e4e941eb2, type: 3}
+  effectLifetime: 3
+  brokenPrefab: {fileID: 0}
+  debrisForce: 4
+  brokenLifetime: 8
+  breakSound: {fileID: 8300000, guid: 46c47189b1e0f7040aa502bf5c8cc07d, type: 3}
+  soundVolume: 0.5
+  slowCar: 0.1
+  keepMomentum: 0.85
+  shakeCamera: 1

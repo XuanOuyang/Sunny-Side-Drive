@@ -77,6 +77,14 @@ public class ZombieNew : MonoBehaviour, IDamageable
     public bool pivotAtFeet = true;
     public string groundTag = "Ground";
 
+    [Header("Falling")]
+    [Tooltip("Gravity applied when the zombie is above the ground")]
+    public float fallGravity = 25f;
+    [Tooltip("Within this distance above the ground it snaps down instead of falling (handles slopes)")]
+    public float groundSnapDistance = 0.5f;
+    [Tooltip("If it falls below this world height it is destroyed")]
+    public float killY = -100f;
+
     public bool IsDead { get; private set; }
     public float CurrentHealth { get; private set; }
 
@@ -85,25 +93,33 @@ public class ZombieNew : MonoBehaviour, IDamageable
     private static readonly List<ZombieNew> alive = new List<ZombieNew>();
     private static readonly RaycastHit[] hits = new RaycastHit[8];
     private static readonly RaycastHit[] losHits = new RaycastHit[16];
+    private static readonly RaycastHit[] groundHits = new RaycastHit[32];
 
-    private Rigidbody rb;
+    protected Rigidbody rb;
     private Collider col;
     private Renderer[] renderers;
     private Renderer mainRenderer;
     private Color baseColor;
     private bool hasColor;
+    private readonly HashSet<string> animParams = new HashSet<string>();
 
-    private CarController carCtrl;
-    private Rigidbody carRb;
-    private Transform car;
+    protected CarController carCtrl;
+    protected Rigidbody carRb;
+    protected Transform car;
     private Collider[] carColliders;
 
     private float groundOffset;
     private float mySpeed;
     private float currentAnimSpeed;
-    private float flashTimer, attackTimer;
+    private float attackTimer;
     private float staggerTimer;
     private Vector3 staggerVelocity;
+    private float verticalVelocity;
+
+    // hit flash (also used for the Brute's red/blue glows etc.)
+    private float flashTimer;
+    private float flashDuration = 0.25f;
+    private Color flashColor;
 
     // AI state
     private State state = State.Roam;
@@ -117,9 +133,10 @@ public class ZombieNew : MonoBehaviour, IDamageable
     private float roamPauseTimer, roamPointTimer;
     private float weavePhase;
 
-    private void Awake()
+    protected virtual void Awake()
     {
         CurrentHealth = maxHealth;
+        flashColor = hitFlashColor;
 
         col = GetComponent<Collider>();
         col.isTrigger = true;
@@ -130,6 +147,8 @@ public class ZombieNew : MonoBehaviour, IDamageable
         rb.interpolation = RigidbodyInterpolation.Interpolate;
 
         if (animator == null) animator = GetComponentInChildren<Animator>();
+        if (animator != null && animator.runtimeAnimatorController != null)
+            foreach (AnimatorControllerParameter p in animator.parameters) animParams.Add(p.name);
 
         renderers = GetComponentsInChildren<Renderer>();
         mainRenderer = renderers.Length > 0 ? renderers[0] : null;
@@ -168,7 +187,7 @@ public class ZombieNew : MonoBehaviour, IDamageable
         if (flashTimer > 0f && hasColor)
         {
             flashTimer -= Time.deltaTime;
-            SetColor(Color.Lerp(baseColor, hitFlashColor, Mathf.Clamp01(flashTimer / 0.25f)));
+            SetColor(Color.Lerp(baseColor, flashColor, Mathf.Clamp01(flashTimer / flashDuration)));
         }
     }
 
@@ -185,7 +204,7 @@ public class ZombieNew : MonoBehaviour, IDamageable
             staggerTimer -= dt;
             pos += staggerVelocity * dt;
             staggerVelocity = Vector3.MoveTowards(staggerVelocity, Vector3.zero, 20f * dt);
-            pos.y = GroundHeight(pos);
+            pos.y = ApplyGravity(pos, dt);
             rb.MovePosition(pos);
 
             currentAnimSpeed = Mathf.Lerp(currentAnimSpeed, 0f, dt * animInterpolation);
@@ -195,11 +214,16 @@ public class ZombieNew : MonoBehaviour, IDamageable
 
         UpdateAwareness(dt);
 
-        float targetAnimSpeed = state == State.Chase
-            ? UpdateChase(ref pos, dt)
-            : UpdateRoam(ref pos, dt);
+        // Special zombie types (Brute, Stalker, ...) can take over; the plain zombie never does.
+        float targetAnimSpeed;
+        if (!TakeOverBehaviour(ref pos, dt, out targetAnimSpeed))
+        {
+            targetAnimSpeed = state == State.Chase
+                ? UpdateChase(ref pos, dt)
+                : UpdateRoam(ref pos, dt);
+        }
 
-        pos.y = GroundHeight(pos);
+        pos.y = ApplyGravity(pos, dt);
         rb.MovePosition(pos);
 
         currentAnimSpeed = Mathf.Lerp(currentAnimSpeed, targetAnimSpeed, dt * animInterpolation);
@@ -370,8 +394,9 @@ public class ZombieNew : MonoBehaviour, IDamageable
         return push;
     }
 
-    private void RotateTowards(Vector3 dir, float dt)
+    protected void RotateTowards(Vector3 dir, float dt)
     {
+        if (dir.sqrMagnitude < 0.0001f) return;
         Quaternion next = Quaternion.RotateTowards(rb.rotation, Quaternion.LookRotation(dir, Vector3.up), turnSpeed * dt);
         rb.MoveRotation(next);
     }
@@ -392,7 +417,7 @@ public class ZombieNew : MonoBehaviour, IDamageable
         return car.TransformPoint(spotLocal);
     }
 
-    private void TryAttack(float dt)
+    protected void TryAttack(float dt)
     {
         if (carCtrl.IsWrecked) return;
         if (carCtrl.SpeedKmh > maxCarSpeedToAttackKmh) { attackTimer = attackInterval * 0.5f; return; }
@@ -403,9 +428,10 @@ public class ZombieNew : MonoBehaviour, IDamageable
 
         carCtrl.TakeDamage(attackDamage);
         CameraFollow.Shake(0.06f, 0.12f);
+        SetAnimTrigger("Attack");
     }
 
-    private Vector3 AvoidWalls(Vector3 pos, Vector3 dir)
+    protected Vector3 AvoidWalls(Vector3 pos, Vector3 dir)
     {
         float[] angles = { 0f, 35f, -35f, 70f, -70f, 110f, -110f };
         Vector3 eye = pos + Vector3.up * 0.4f;
@@ -417,7 +443,7 @@ public class ZombieNew : MonoBehaviour, IDamageable
         return dir;
     }
 
-    private bool Blocked(Vector3 from, Vector3 dir)
+    protected bool Blocked(Vector3 from, Vector3 dir)
     {
         int n = Physics.RaycastNonAlloc(from, dir, hits, 1.2f, ~0, QueryTriggerInteraction.Ignore);
         for (int i = 0; i < n; i++)
@@ -429,26 +455,91 @@ public class ZombieNew : MonoBehaviour, IDamageable
         return false;
     }
 
-    private float GroundHeight(Vector3 pos)
+    // ground + gravity
+    private bool TryGetGroundY(Vector3 pos, out float y)
     {
-        int n = Physics.RaycastNonAlloc(pos + Vector3.up * 1.2f, Vector3.down, hits, 6f, ~0, QueryTriggerInteraction.Ignore);
-        float best = float.MaxValue, y = pos.y;
+        int n = Physics.RaycastNonAlloc(pos + Vector3.up * 1.2f, Vector3.down, groundHits, 300f, ~0, QueryTriggerInteraction.Ignore);
+        float best = float.MaxValue;
+        y = 0f;
         for (int i = 0; i < n; i++)
         {
-            if (hits[i].collider == col || IsCar(hits[i].collider)) continue;
-            if (hits[i].distance < best) { best = hits[i].distance; y = hits[i].point.y + groundOffset; }
+            if (groundHits[i].collider == col || IsCar(groundHits[i].collider)) continue;
+            if (groundHits[i].distance < best)
+            {
+                best = groundHits[i].distance;
+                y = groundHits[i].point.y + groundOffset;
+            }
+        }
+        return best != float.MaxValue;
+    }
+
+    private float ApplyGravity(Vector3 pos, float dt)
+    {
+        if (pos.y < killY) { Destroy(gameObject); return pos.y; }
+
+        float groundY;
+        bool found = TryGetGroundY(pos, out groundY);
+
+        // On (or very near) the ground: stick to it
+        if (found && pos.y <= groundY + groundSnapDistance)
+        {
+            verticalVelocity = 0f;
+            return groundY;
+        }
+
+        // In the air: fall
+        verticalVelocity -= fallGravity * dt;
+        float y = pos.y + verticalVelocity * dt;
+        if (found && y <= groundY)
+        {
+            y = groundY;
+            verticalVelocity = 0f;
         }
         return y;
     }
 
     private bool IsCar(Collider c) => carRb != null && c.attachedRigidbody == carRb;
-    private static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+    protected static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+
+    // hooks for special zombie types (Brute, Stalker, Stumbler, Shy). The plain zombie leaves them alone.
+    protected bool IsAware => aware;
+    protected bool IsChasing => state == State.Chase;
+
+    // Return true to replace the normal roam/chase this tick (and set animSpeed 0..1)
+    protected virtual bool TakeOverBehaviour(ref Vector3 pos, float dt, out float animSpeed) { animSpeed = 0f; return false; }
+    protected virtual float ModifyIncomingDamage(float amount) => amount;
+    protected virtual bool CanBeStaggered => true;
+    protected virtual bool SuppressHitFlash => false;
+    protected virtual void OnHurt(Vector3 hitVelocity) { }
+    protected virtual void OnDeath() { }
+
+    // Another zombie (e.g. a Stalker's scream) sends this one to the car. Also callable from other scripts.
+    public virtual void HearAlert(Vector3 source)
+    {
+        if (IsDead || state != State.Roam) return;
+        state = State.Chase;
+        lastKnownCarPos = source;
+        timeSinceSensed = 0f;
+    }
+
+    protected void Flash(Color color, float duration)
+    {
+        flashColor = color;
+        flashDuration = Mathf.Max(0.01f, duration);
+        flashTimer = flashDuration;
+    }
+
+    protected void SetAnimTrigger(string triggerName)
+    {
+        if (animator != null && animParams.Contains(triggerName)) animator.SetTrigger(triggerName);
+    }
 
     // IDamageable: called by CarRamDamage (only from the car's hitbox)
     public void TakeDamage(float amount, Vector3 hitVelocity)
     {
         if (IsDead) return;
 
+        amount = ModifyIncomingDamage(amount);
         CurrentHealth = Mathf.Max(0f, CurrentHealth - amount);
 
         Vector3 flatVel = Flat(hitVelocity);
@@ -461,9 +552,13 @@ public class ZombieNew : MonoBehaviour, IDamageable
         }
         else
         {
-            flashTimer = 0.25f;
-            staggerTimer = staggerTime;
-            staggerVelocity = hitDir * speedMs * staggerKnockbackMultiplier;
+            if (!SuppressHitFlash) Flash(hitFlashColor, 0.25f);
+
+            if (CanBeStaggered)
+            {
+                staggerTimer = staggerTime;
+                staggerVelocity = hitDir * speedMs * staggerKnockbackMultiplier;
+            }
 
             // Getting hit makes it aware of the car even if it hadn't noticed it
             if (car != null)
@@ -473,13 +568,15 @@ public class ZombieNew : MonoBehaviour, IDamageable
                 lastKnownCarPos = car.position;
                 timeSinceSensed = 0f;
             }
+            OnHurt(hitVelocity);
         }
     }
 
     private void Die(Vector3 hitDir, float impactKmh)
     {
         IsDead = true;
-        flashTimer = 0.25f;
+        OnDeath();
+        Flash(hitFlashColor, 0.25f);
         alive.Remove(this);
 
         if (animator != null) animator.SetFloat(moveSpeedParam, 0f);

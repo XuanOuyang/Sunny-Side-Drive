@@ -44,6 +44,7 @@ GameObject:
   - component: {fileID: 33624424565131056}
   - component: {fileID: 23866776794893626}
   - component: {fileID: 65894371888556610}
+  - component: {fileID: 2555934605333305866}
   m_Layer: 0
   m_Name: Hydrant
   m_TagString: Untagged
@@ -144,3 +145,27 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.0040600128, y: 0.0034384024, z: 0.0074158707}
   m_Center: {x: -0.000017716782, y: -0.00019905799, z: 0.003707995}
+--- !u!114 &2555934605333305866
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1083424251522222}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7324600993a809f4894c4122edb22d22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Destructible
+  minBreakSpeedKmh: 3
+  destroyTarget: {fileID: 1060771982902304}
+  breakEffectPrefab: {fileID: 2054803858064431036, guid: 500c1d6ddd48f2c4092af85e4e941eb2, type: 3}
+  effectLifetime: 3
+  brokenPrefab: {fileID: 0}
+  debrisForce: 4
+  brokenLifetime: 8
+  breakSound: {fileID: 8300000, guid: 46c47189b1e0f7040aa502bf5c8cc07d, type: 3}
+  soundVolume: 0.5
+  slowCar: 0.1
+  keepMomentum: 0.85
+  shakeCamera: 1

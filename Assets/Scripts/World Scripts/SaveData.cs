@@ -20,4 +20,8 @@ public class SaveData
     public bool hasSavedPosition;   // false on a brand new save so the car doesn't teleport to (0,0,0)
     public int timesLoaded;         // how many times the game has started with this save
     public string lastSaved = "never";
+
+    public int runScore;
+    public int bestRunScore;
+    public int totalScore;
 }

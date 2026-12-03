@@ -44,6 +44,7 @@ GameObject:
   - component: {fileID: 33125424741741362}
   - component: {fileID: 23672443452224224}
   - component: {fileID: 65948236655739990}
+  - component: {fileID: 3498481517954121770}
   m_Layer: 0
   m_Name: Bench 2
   m_TagString: Untagged
@@ -144,3 +145,27 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.0129240155, y: 0.016932802, z: 0.0059900535}
   m_Center: {x: 0.0004896908, y: 0, z: 0.003036235}
+--- !u!114 &3498481517954121770
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1345293821694752}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7324600993a809f4894c4122edb22d22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Destructible
+  minBreakSpeedKmh: 3
+  destroyTarget: {fileID: 1307031912822190}
+  breakEffectPrefab: {fileID: 0}
+  effectLifetime: 3
+  brokenPrefab: {fileID: 2054803858064431036, guid: 500c1d6ddd48f2c4092af85e4e941eb2, type: 3}
+  debrisForce: 4
+  brokenLifetime: 8
+  breakSound: {fileID: 8300000, guid: 46c47189b1e0f7040aa502bf5c8cc07d, type: 3}
+  soundVolume: 0.5
+  slowCar: 0.1
+  keepMomentum: 0.85
+  shakeCamera: 1

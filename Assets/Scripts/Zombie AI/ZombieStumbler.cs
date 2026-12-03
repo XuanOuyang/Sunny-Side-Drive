@@ -1,149 +1,80 @@
-using System;
 using UnityEngine;
 
-/// STUMBLER: the "dumb" zombie.
-/// Fast but clumsy: it only notices the car when it's close, and while chasing it keeps
-/// tripping and falling flat on its face. While it's on the ground it takes DOUBLE damage,
-/// so players can run it over while it's down.
-
-public class ZombieStumbler : ZombieBase
+/// STUMBLER: a ZombieNew that keeps tripping while it chases. While it's on the ground it takes
+/// DOUBLE damage, so you can run it over while it's down.
+/// Suggested ZombieNew values: Max Health 80, Move Speed 4.2, Roam Speed Multiplier 0.24,
+/// Sight Range 14, Hearing Range 14, View Angle 360 (so it only notices you up close).
+public class ZombieNewStumbler : ZombieNew
 {
-    // data
-    [Serializable]
-    public class Stats
+    [Header("Clumsiness")]
+    [Tooltip("Chance per second of tripping while chasing")]
+    [Range(0f, 1f)] public float tripChancePerSecond = 0.25f;
+    [Tooltip("Doesn't trip when it's already this close to the car (so it can still attack)")]
+    public float tripMinDistance = 4f;
+    [Tooltip("Getting hit (but not killed) knocks it over this often")]
+    [Range(0f, 1f)] public float fallWhenHitChance = 1f;
+    public float fallenTime = 2.5f;
+    public float getUpTime = 0.8f;
+    public float fallenDamageMultiplier = 2f;
+    public Color fallColor = new Color(0.4f, 0.6f, 1f);
+
+    private enum StumbleState { Normal, Fallen, GettingUp }
+    private StumbleState ss = StumbleState.Normal;
+    private float timer;
+    private Quaternion uprightRotation, fallenRotation;
+
+    protected override bool TakeOverBehaviour(ref Vector3 pos, float dt, out float animSpeed)
     {
-        [Header("Health")]
-        public float maxHealth = 80f;
+        animSpeed = 0f;
 
-        [Header("Movement")]
-        public float wanderSpeed = 1.0f;
-        [Tooltip("Faster than a normal zombie...")]
-        public float chaseSpeed = 4.2f;
-        public float wanderRadius = 8f;
-        public float wanderPauseMax = 2f;
-
-        [Header("Senses")]
-        [Tooltip("...but doesn't notice you until you're close")]
-        public float detectRange = 14f;
-        public float loseRange = 24f;
-
-        [Header("Clumsiness")]
-        [Tooltip("Chance per second of tripping while chasing")]
-        [Range(0f, 1f)] public float tripChancePerSecond = 0.25f;
-        [Tooltip("Getting hit (but not killed) knocks it over this often")]
-        [Range(0f, 1f)] public float fallWhenHitChance = 1f;
-        public float fallenTime = 2.5f;
-        public float getUpTime = 0.8f;
-        public float fallenDamageMultiplier = 2f;
-
-        [Header("Attack")]
-        public float attackRange = 2.6f;
-        public float attackDamage = 5f;
-        public float attackCooldown = 0.9f;
-        public float maxCarSpeedToAttackKmh = 12f;
-
-        [Header("Drops")]
-        [Range(0f, 1f)] public float repairDropChance = 0.75f;
-    }
-
-    public Stats stats = new Stats();
-    protected override float MaxHealth => stats.maxHealth;
-
-    // state machine
-    public enum State { Wander, Chase, Attack, Fallen, GettingUp, Dead }
-    public State CurrentState { get; private set; } = State.Wander;
-
-    private float stateTimer;
-    private float attackTimer;
-    private Vector3 wanderTarget;
-    private Quaternion uprightRotation;
-    private Quaternion fallenRotation;
-
-    protected override void Start()
-    {
-        base.Start();
-        ChangeState(State.Wander);
-    }
-
-    private void FixedUpdate()
-    {
-        if (!HasCar || CurrentState == State.Dead) return;
-        float dt = Time.fixedDeltaTime;
-        float distToCar = DistanceToCar();
-
-        switch (CurrentState)
+        switch (ss)
         {
-            case State.Wander:
-                if (stateTimer > 0f) { stateTimer -= dt; StandStill(); }        // pausing
-                else if (MoveTo(wanderTarget, stats.wanderSpeed))                 // arrived: pick a new spot and pause
+            case StumbleState.Normal:
+                if (IsChasing && Flat(car.position - pos).magnitude > tripMinDistance
+                    && Random.value < tripChancePerSecond * dt)
                 {
-                    wanderTarget = RandomPointNear(homePosition, stats.wanderRadius);
-                    stateTimer = UnityEngine.Random.Range(0f, stats.wanderPauseMax);
+                    Enter(StumbleState.Fallen);
+                    return true;
                 }
-                if (distToCar < stats.detectRange) ChangeState(State.Chase);
-                break;
+                return false;
 
-            case State.Chase:
-                MoveTo(carTransform.position, stats.chaseSpeed, stats.attackRange * 0.8f);
-                if (UnityEngine.Random.value < stats.tripChancePerSecond * dt) ChangeState(State.Fallen);
-                else if (distToCar <= stats.attackRange) ChangeState(State.Attack);
-                else if (distToCar > stats.loseRange) ChangeState(State.Wander);
-                break;
-
-            case State.Attack:
-                StandStill();
-                FaceCar();
-                attackTimer -= dt;
-                if (attackTimer <= 0f && TryHitCar(stats.attackDamage, stats.maxCarSpeedToAttackKmh))
-                    attackTimer = stats.attackCooldown;
-                if (distToCar > stats.attackRange * 1.3f) ChangeState(State.Chase);
-                break;
-
-            case State.Fallen:
-                // Tip over quickly, then lie there
-                StandStill();
+            case StumbleState.Fallen:
+                // tip over quickly, then lie there
                 rb.MoveRotation(Quaternion.Slerp(rb.rotation, fallenRotation, 12f * dt));
-                stateTimer -= dt;
-                if (stateTimer <= 0f) ChangeState(State.GettingUp);
-                break;
+                timer -= dt;
+                if (timer <= 0f) Enter(StumbleState.GettingUp);
+                return true;
 
-            case State.GettingUp:
+            case StumbleState.GettingUp:
                 rb.MoveRotation(Quaternion.Slerp(rb.rotation, uprightRotation, 6f * dt));
-                stateTimer -= dt;
-                if (stateTimer <= 0f)
+                timer -= dt;
+                if (timer <= 0f)
                 {
                     rb.MoveRotation(uprightRotation);
-                    ChangeState(distToCar < stats.loseRange ? State.Chase : State.Wander);
+                    ss = StumbleState.Normal;
                 }
-                break;
+                return true;
         }
+        return false;
     }
 
-    private void ChangeState(State next)
+    private void Enter(StumbleState next)
     {
-        LogState(CurrentState.ToString(), next.ToString());
-        CurrentState = next;
-
+        ss = next;
         switch (next)
         {
-            case State.Wander:
-                wanderTarget = RandomPointNear(homePosition, stats.wanderRadius);
-                stateTimer = 0f;
-                break;
-            case State.Attack:
-                attackTimer = 0.3f;
-                break;
-            case State.Fallen:
+            case StumbleState.Fallen:
                 Vector3 facing = Flat(transform.forward);
                 if (facing.sqrMagnitude < 0.001f) facing = Vector3.forward;
                 uprightRotation = Quaternion.LookRotation(facing.normalized, Vector3.up);
                 fallenRotation = uprightRotation * Quaternion.Euler(85f, 0f, 0f);
-                stateTimer = stats.fallenTime;
-                Flash(new Color(0.4f, 0.6f, 1f), 0.4f);
+                timer = fallenTime;
+                Flash(fallColor, 0.4f);
                 SetAnimTrigger("Fall");
                 break;
-            case State.GettingUp:
-                stateTimer = stats.getUpTime;
+
+            case StumbleState.GettingUp:
+                timer = getUpTime;
                 SetAnimTrigger("GetUp");
                 break;
         }
@@ -151,26 +82,14 @@ public class ZombieStumbler : ZombieBase
 
     // Double damage while lying on the ground
     protected override float ModifyIncomingDamage(float amount)
-    {
-        return CurrentState == State.Fallen ? amount * stats.fallenDamageMultiplier : amount;
-    }
+        => ss == StumbleState.Fallen ? amount * fallenDamageMultiplier : amount;
+
+    // The fall is its reaction to being hit, so no extra stagger push
+    protected override bool CanBeStaggered => false;
 
     protected override void OnHurt(Vector3 hitVelocity)
     {
-        if (CurrentState != State.Fallen && CurrentState != State.GettingUp
-            && UnityEngine.Random.value < stats.fallWhenHitChance)
-            ChangeState(State.Fallen);
-    }
-
-    public override void HearAlert(Vector3 source)
-    {
-        if (CurrentState == State.Wander) ChangeState(State.Chase);
-    }
-
-    protected override void OnDeath() => ChangeState(State.Dead);
-
-    protected override void DropLoot()
-    {
-        if (UnityEngine.Random.value < stats.repairDropChance) SpawnDrop(false, Vector3.zero);
+        if (ss == StumbleState.Normal && Random.value < fallWhenHitChance)
+            Enter(StumbleState.Fallen);
     }
 }

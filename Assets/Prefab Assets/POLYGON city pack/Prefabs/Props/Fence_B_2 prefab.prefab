@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 33263613718672932}
   - component: {fileID: 23257488910752736}
   - component: {fileID: 65435457986731334}
+  - component: {fileID: 5516260800776746836}
   m_Layer: 0
   m_Name: Fence_B_2
   m_TagString: Untagged
@@ -112,6 +113,30 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2.2171138e-15, y: 0.009750967, z: 0.009999997}
   m_Center: {x: -0.00000001490116, y: -0.0048754946, z: 0.0050001177}
+--- !u!114 &5516260800776746836
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1609489779640024}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7324600993a809f4894c4122edb22d22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Destructible
+  minBreakSpeedKmh: 15
+  destroyTarget: {fileID: 1655290938631246}
+  breakEffectPrefab: {fileID: 2054803858064431036, guid: 500c1d6ddd48f2c4092af85e4e941eb2, type: 3}
+  effectLifetime: 3
+  brokenPrefab: {fileID: 0}
+  debrisForce: 4
+  brokenLifetime: 8
+  breakSound: {fileID: 8300000, guid: 46c47189b1e0f7040aa502bf5c8cc07d, type: 3}
+  soundVolume: 0.319
+  slowCar: 0
+  keepMomentum: 1
+  shakeCamera: 1
 --- !u!1 &1655290938631246
 GameObject:
   m_ObjectHideFlags: 0
