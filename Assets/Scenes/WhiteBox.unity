@@ -139849,6 +139849,7 @@ GameObject:
   m_Component:
   - component: {fileID: 658010496}
   - component: {fileID: 658010495}
+  - component: {fileID: 658010497}
   m_Layer: 0
   m_Name: Hud
   m_TagString: Untagged
@@ -139886,6 +139887,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1104998061}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &658010497
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 658010494}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4cb1ffe1324348f6b61c3356c50605c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PauseMenu
+  mainMenuScene: MainMenu
 --- !u!1001 &658036012
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -215914,6 +215928,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3869900288269900078, guid: 828114e8e9934e745b46a63bbb9159a5, type: 3}
       insertIndex: 2
       addedObject: {fileID: 1001431707}
+    - targetCorrespondingSourceObject: {fileID: 3869900288269900078, guid: 828114e8e9934e745b46a63bbb9159a5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1001431709}
   m_SourcePrefab: {fileID: 100100000, guid: 828114e8e9934e745b46a63bbb9159a5, type: 3}
 --- !u!1 &1001431706 stripped
 GameObject:
@@ -215950,6 +215967,30 @@ MonoBehaviour:
   killVfxPrefab: {fileID: 8782009059513614302, guid: 171dda363e9efd94ca9bc63e38ca9658, type: 3}
   vfxLocalOffset: {x: 0, y: 0.5, z: 2}
   vfxLifetime: 2
+--- !u!114 &1001431709
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1001431706}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ddeeb66e03767472999a2c46e194a1e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarDamageEffects
+  smokeOffset: {x: 0, y: 0.35, z: 0.55}
+  autoPlaceTaillights: 1
+  taillightOffset: {x: 0.25, y: 0.25, z: -1}
+  smokeStartsAt: 0.5
+  criticalAt: 0.25
+  particleMaterial: {fileID: 0}
+  lightSmokeRate: 6
+  heavySmokeRate: 40
+  taillightColor: {r: 1, g: 0.12, b: 0.1, a: 1}
+  taillightSize: {x: 0.16, y: 0.08, z: 0.03}
+  glowIntensity: 0.1
+  glowRange: 3
 --- !u!1001 &1001929162
 PrefabInstance:
   m_ObjectHideFlags: 0

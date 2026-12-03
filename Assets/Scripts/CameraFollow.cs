@@ -17,14 +17,14 @@ public class CameraFollow : MonoBehaviour
     [Tooltip("How smoothly the camera rotates to follow the car's heading.")]
     public float rotationSmoothSpeed = 10f;
 
-    // ---- Camera shake (called by zombies when you hit them) ----
+    // Camera shake (called by zombies when you hit them) 
     private static CameraFollow instance;
     private float shakeTime, shakeDuration, shakeStrength;
     private Vector3 smoothPosition;   // where the camera would be without shake
 
     public static void Shake(float strength, float duration)
     {
-        if (instance == null) return;
+        if (instance == null || !GameSettings.ScreenShake) return;   // can be turned off in Settings
         // a bigger hit replaces a smaller one
         if (strength >= instance.shakeStrength * (instance.shakeTime / Mathf.Max(instance.shakeDuration, 0.0001f)))
         {
@@ -44,23 +44,16 @@ public class CameraFollow : MonoBehaviour
     {
         if (target == null) return;
 
-        // 1. Calculate desired position behind the car's local rotation
-        // We use -target.forward to position it behind the car
         Vector3 targetPosition = target.position - (target.forward * distance) + (Vector3.up * height);
 
-        // Smoothly move the camera towards the target position
         smoothPosition = Vector3.Lerp(smoothPosition, targetPosition, positionSmoothSpeed * Time.deltaTime);
         transform.position = smoothPosition;
 
-        // 2. Rotate the camera to look ahead at the car
-        // Look slightly above the car's pivot point so it centers nicely on screen
         Vector3 lookAtTarget = target.position + (Vector3.up * 1f);
         Quaternion targetRotation = Quaternion.LookRotation(lookAtTarget - transform.position, Vector3.up);
 
-        // Smoothly rotate toward the car's heading
         transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSmoothSpeed * Time.deltaTime);
 
-        // 3. Shake on top (doesn't mess up the smoothing)
         if (shakeTime > 0f)
         {
             shakeTime -= Time.deltaTime;

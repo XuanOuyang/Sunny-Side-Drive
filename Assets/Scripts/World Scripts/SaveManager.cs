@@ -26,14 +26,16 @@ public class SaveManager : MonoBehaviour
 
     private void OnEnable()
     {
-        ZombieDummy.Killed += OnZombieKilled;       // normal zombies
-        ZombieBase.Died += OnSpecialZombieKilled;   // Stalker, Stumbler, Brute
+        ZombieDummy.Killed += OnZombieKilled;
+        ZombieBase.Died += OnSpecialZombieKilled;
+        ZombieNew.Killed += OnNewZombieKilled;
     }
 
     private void OnDisable()
     {
         ZombieDummy.Killed -= OnZombieKilled;
         ZombieBase.Died -= OnSpecialZombieKilled;
+        ZombieNew.Killed -= OnNewZombieKilled;
     }
 
     private void Start()
@@ -65,6 +67,7 @@ public class SaveManager : MonoBehaviour
 
     private void OnSpecialZombieKilled(ZombieBase z) => CountKill();
     private void OnZombieKilled(ZombieDummy z) => CountKill();
+    private void OnNewZombieKilled(ZombieNew z) => CountKill();
 
     private void CountKill()
     {
@@ -174,7 +177,6 @@ public class SaveManager : MonoBehaviour
         else
         {
             resetting = false;
-            // At least refill the car where it is so you can keep playing
             if (car != null) { car.SetHealth(data.health); car.SetFuel(data.fuel); }
             Debug.LogWarning("[SaveManager] The scene couldn't reload. " +
                              "Add GrayBox to File > Build Profiles > Scene List, or just stop and press Play again.");

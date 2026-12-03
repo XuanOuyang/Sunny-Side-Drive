@@ -74,6 +74,10 @@ public class CarController : MonoBehaviour
     public float steerSmoothTime = 0.15f;
     [Tooltip("Multiplies Steer Rate / Steer Return Rate. Lower = wheels turn more gently")]
     [Range(0.2f, 1f)] public float steerRateScale = 0.6f;
+    [Tooltip("How far the wheels turn compared to Max Steer Angle (not while drifting). Lower = calmer")]
+    [Range(0.3f, 1f)] public float steeringStrength = 0.7f;
+    [Tooltip("Fastest the car can spin while turning normally, in degrees per second. Lower = less twitchy")]
+    public float maxTurnRateDeg = 110f;
 
     [Header("Direction switching")]
     [Tooltip("Below this speed, pressing the opposite direction drives that way instead of braking")]
@@ -409,12 +413,24 @@ public class CarController : MonoBehaviour
             localAngular.y = Mathf.Clamp(localAngular.y, -maxDriftYawRate, maxDriftYawRate);
             rb.angularVelocity = transform.TransformDirection(localAngular);
         }
+        // 5) Normal turning: cap how fast the car can spin so it doesn't snap around
+        else if (groundedCount > 0)
+        {
+            Vector3 localAngular = transform.InverseTransformDirection(rb.angularVelocity);
+            float cap = maxTurnRateDeg * Mathf.Deg2Rad;
+            if (Mathf.Abs(localAngular.y) > cap)
+            {
+                localAngular.y = Mathf.Sign(localAngular.y) * cap;
+                rb.angularVelocity = transform.TransformDirection(localAngular);
+            }
+        }
     }
 
     private void UpdateSteering(float dt)
     {
         float t = Mathf.InverseLerp(0f, highSpeedKmh / 3.6f, Mathf.Abs(forwardSpeed));
         float maxAngle = Mathf.Lerp(maxSteerAngle, highSpeedSteerAngle, t);
+        maxAngle *= Mathf.Lerp(steeringStrength, 1f, driftAmount);                     // calmer normal steering, full lock while drifting
         maxAngle = Mathf.Lerp(maxAngle, maxSteerAngle, driftAmount * driftSteerBoost); // turn tighter while drifting
         float target = smoothSteer * maxAngle;
         float rate = (Mathf.Abs(target) < Mathf.Abs(steerAngle) ? steerReturnRate : steerRate) * steerRateScale;
