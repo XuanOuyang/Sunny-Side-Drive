@@ -134,7 +134,7 @@ MonoBehaviour:
   debrisForce: 4
   brokenLifetime: 8
   breakSound: {fileID: 8300000, guid: 46c47189b1e0f7040aa502bf5c8cc07d, type: 3}
-  soundVolume: 1
+  soundVolume: 0.455
   slowCar: 0.1
   keepMomentum: 0.85
   shakeCamera: 1
