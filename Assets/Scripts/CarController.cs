@@ -503,11 +503,12 @@ public class CarController : MonoBehaviour
 
     private void FixedUpdate()
     {
-        float dt = Time.fixedDeltaTime;
-        Vector3 up = transform.up;
-
+        // saved for KeepMomentum (used by Destructible)
         PreStepVelocity = rb.linearVelocity;
         PreStepAngularVelocity = rb.angularVelocity;
+
+        float dt = Time.fixedDeltaTime;
+        Vector3 up = transform.up;
 
         if (recoverRequested) { Recover(); recoverRequested = false; }
 
@@ -547,68 +548,10 @@ public class CarController : MonoBehaviour
         bool wantDrift = handbrake && Mathf.Abs(rawSteer) > 0.2f && SpeedKmh > driftMinSpeedKmh && groundedCount >= 3;
         driftAmount = Mathf.MoveTowards(driftAmount, wantDrift ? 1f : 0f, driftBlendRate * dt);
     }
-
     private void BurnFuel(float dt)
     {
         if (Mathf.Abs(driveForce) > 1f)
             currentFuel = Mathf.Max(0f, currentFuel - fuelUsePerSecond * Mathf.Abs(throttle) * dt);
-
-        // 1) Suspension
-        groundedCount = 0;
-        foreach (Wheel w in wheels)
-        {
-            Suspension(w, dt, up);
-            if (w.grounded) groundedCount++;
-        }
-        AntiRoll(fl, fr);
-        AntiRoll(rl, rr);
-
-        foreach (Wheel w in wheels)
-        {
-            if (!w.grounded) continue;
-            w.load = Mathf.Max(0f, w.load);
-            rb.AddForceAtPosition(up * w.load, w.hub);
-        }
-
-        // 2) Tires
-        foreach (Wheel w in wheels)
-        {
-            if (w.grounded) Tire(w, dt);
-            else w.spinSpeed = Mathf.MoveTowards(w.spinSpeed, 0f, 8f * dt);
-        }
-
-        // 3) Aerodynamics
-        if (speed > 0.1f)
-            rb.AddForce(-vel.normalized * dragCoefficient * speed * speed);
-        if (groundedCount > 0)
-            rb.AddForce(-up * downforceCoefficient * speed * speed);
-
-        // Extra gravity so the car doesn't feel floaty (more in the air, a little on the ground)
-        float gravityMult = groundedCount == 0 ? airGravityMultiplier : groundGravityMultiplier;
-        if (gravityMult > 1f)
-            rb.AddForce(Physics.gravity * (gravityMult - 1f), ForceMode.Acceleration);
-
-        // 4) Drift assist: help the back swing out, but cap the spin so it stays controllable
-        if (driftAmount > 0.01f)
-        {
-            float dir = forwardSpeed >= 0f ? 1f : -1f;
-            rb.AddTorque(up * smoothSteer * driftYawAssist * driftAmount * dir, ForceMode.Acceleration);
-
-            Vector3 localAngular = transform.InverseTransformDirection(rb.angularVelocity);
-            localAngular.y = Mathf.Clamp(localAngular.y, -maxDriftYawRate, maxDriftYawRate);
-            rb.angularVelocity = transform.TransformDirection(localAngular);
-        }
-        // 5) Normal turning: cap how fast the car can spin so it doesn't snap around
-        else if (groundedCount > 0)
-        {
-            Vector3 localAngular = transform.InverseTransformDirection(rb.angularVelocity);
-            float cap = maxTurnRateDeg * Mathf.Deg2Rad;
-            if (Mathf.Abs(localAngular.y) > cap)
-            {
-                localAngular.y = Mathf.Sign(localAngular.y) * cap;
-                rb.angularVelocity = transform.TransformDirection(localAngular);
-            }
-        }
     }
 
     private void UpdateSteering(float dt)
@@ -818,44 +761,58 @@ public class CarController : MonoBehaviour
     // Extra gravity so the car doesn't feel floaty (more in the air, a little on the ground)
     private void ApplyExtraGravity()
     {
-        float mult;
-        if (groundedCount == 0)
-            mult = (isFlipped && speed < 3f) ? flippedGravityMultiplier : airGravityMultiplier;
-        else
-            mult = groundGravityMultiplier;
+        float mult = isFlipped
+            ? flippedGravityMultiplier
+            : (groundedCount == 0 ? airGravityMultiplier : groundGravityMultiplier);
 
         if (mult > 1f)
             rb.AddForce(Physics.gravity * (mult - 1f), ForceMode.Acceleration);
     }
 
-    // Help the back swing out, but cap the spin so it stays controllable
     private void ApplyDriftAssist(Vector3 up)
     {
-        if (driftAmount <= 0.01f) return;
+        if (driftAmount > 0.01f)
+        {
+            float dir = forwardSpeed >= 0f ? 1f : -1f;
+            rb.AddTorque(up * smoothSteer * driftYawAssist * driftAmount * dir, ForceMode.Acceleration);
 
-        float dir = forwardSpeed >= 0f ? 1f : -1f;
-        rb.AddTorque(up * smoothSteer * driftYawAssist * driftAmount * dir, ForceMode.Acceleration);
-
-        Vector3 localAngular = transform.InverseTransformDirection(rb.angularVelocity);
-        localAngular.y = Mathf.Clamp(localAngular.y, -maxDriftYawRate, maxDriftYawRate);
-        rb.angularVelocity = transform.TransformDirection(localAngular);
+            Vector3 localAngular = transform.InverseTransformDirection(rb.angularVelocity);
+            localAngular.y = Mathf.Clamp(localAngular.y, -maxDriftYawRate, maxDriftYawRate);
+            rb.angularVelocity = transform.TransformDirection(localAngular);
+        }
+        else if (groundedCount > 0)
+        {
+            Vector3 localAngular = transform.InverseTransformDirection(rb.angularVelocity);
+            float cap = maxTurnRateDeg * Mathf.Deg2Rad;
+            if (Mathf.Abs(localAngular.y) > cap)
+            {
+                localAngular.y = Mathf.Sign(localAngular.y) * cap;
+                rb.angularVelocity = transform.TransformDirection(localAngular);
+            }
+        }
     }
 
-    // Ctrl = nose up, Shift = nose down, A/D = roll. Active in the air, and also when flipped.
     private void ApplyAirControl(float dt)
     {
-        if (!enableAirControl || IsWrecked) return;
-        if (groundedCount != 0 && !isFlipped) return;
+        if (!enableAirControl || groundedCount > 0) return;
 
-        bool restingFlipped = isFlipped && speed < 3f;
-        float rollAccel = restingFlipped ? flippedRollAcceleration : airRollAcceleration;
+        if (isFlipped && speed < 0.5f && Mathf.Abs(rawSteer) > 0.01f)
+        {
+            rb.AddTorque(transform.forward * (-rawSteer * flippedRollAcceleration), ForceMode.Acceleration);
+        }
+        else
+        {
+            Vector3 torque = Vector3.zero;
+            if (Mathf.Abs(rawPitch) > 0.01f)
+                torque += transform.right * (-rawPitch * airPitchAcceleration);
+            if (Mathf.Abs(rawSteer) > 0.01f)
+                torque += transform.forward * (-rawSteer * airRollAcceleration);
 
-        rb.AddTorque(-transform.right * rawPitch * airPitchAcceleration, ForceMode.Acceleration);
-        rb.AddTorque(-transform.forward * rawSteer * rollAccel, ForceMode.Acceleration);
-
-        // No input: let the spin die down so the car doesn't tumble forever
-        if (Mathf.Abs(rawPitch) < 0.01f && Mathf.Abs(rawSteer) < 0.01f)
-            rb.angularVelocity *= Mathf.Max(0f, 1f - airAngularDamping * dt);
+            if (torque.sqrMagnitude > 0.0001f)
+                rb.AddTorque(torque, ForceMode.Acceleration);
+            else if (airAngularDamping > 0f)
+                rb.angularVelocity = Vector3.MoveTowards(rb.angularVelocity, Vector3.zero, airAngularDamping * dt);
+        }
 
         if (rb.angularVelocity.magnitude > maxAirAngularSpeed)
             rb.angularVelocity = rb.angularVelocity.normalized * maxAirAngularSpeed;
