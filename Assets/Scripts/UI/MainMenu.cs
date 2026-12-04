@@ -133,7 +133,7 @@ public class MainMenu : MonoBehaviour
             UIKit.Place(bestText.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 640), new Vector2(900, 44));
         }
 
-        Text hint = UIKit.Label(menuRoot, "WASD DRIVE   ·   SPACE DRIFT   ·   R FLIP BACK   ·   ESC PAUSE", 24, UIKit.WithAlpha(UIKit.Cream, 0.85f));
+        Text hint = UIKit.Label(menuRoot, "WASD DRIVE   ·   SPACE DRIFT   ·   R Radio Station   ·   ESC PAUSE", 24, UIKit.WithAlpha(UIKit.Cream, 0.85f));
         UIKit.Place(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 40), new Vector2(1600, 40));
 
         // Settings (dark overlay + shared panel)

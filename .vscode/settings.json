@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "Sunny-Side-Drive.slnx"
+    "dotnet.defaultSolution": "Sunny SIde Drive.slnx"
 }
