@@ -16,6 +16,6 @@ public class DeathZone : MonoBehaviour
         CarController car = rb.GetComponent<CarController>();
         if (car == null || car.IsWrecked) return;
 
-        car.TakeDamage(car.currentHealth); // sets health to 0
+        car.TakeDamage(car.currentSANITY); // sets SANITY to 0
     }
 }

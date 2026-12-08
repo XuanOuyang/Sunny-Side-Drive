@@ -126,12 +126,22 @@ public class CarController : MonoBehaviour
     [Range(0f, 1f)] public float nowPlayingY = 0.12f;
 
     [Header("Game Stats for Saving")]
-    public float currentHealth = 100f;
+    public float currentSANITY = 100f;
     public float currentFuel = 100f;
-    public float maxHealth = 100f;
+    public float maxSANITY = 100f;
     public float maxFuel = 100f;
     [Tooltip("Fuel used per second at full throttle")]
     public float fuelUsePerSecond = 1.2f;
+
+    [Header("Recovery cooldown")]
+    public float recoverCooldown = 2f;
+
+    [Header("Death spawn")]
+    public GameObject deathPrefab;
+    public GameObject highScoreDeathPrefab;
+    [Tooltip("Kills this run must be ABOVE this to spawn the high score prefab")]
+    public int highScoreThreshold = 50;
+    public float deathSpawnHeight = 3f;
 
     [Header("Input / Debug")]
     public bool useBuiltInInput = true;
@@ -143,7 +153,7 @@ public class CarController : MonoBehaviour
 
     public float SpeedKmh => Mathf.Abs(forwardSpeed) * 3.6f;
     public bool OutOfFuel => currentFuel <= 0f;
-    public bool IsWrecked => currentHealth <= 0f;
+    public bool IsWrecked => currentSANITY <= 0f;
     public float LastDamageTime { get; private set; } = -100f;
     public bool IsDrifting => driftAmount > 0.3f;
     public bool IsFlipped => isFlipped;
@@ -159,7 +169,7 @@ public class CarController : MonoBehaviour
         handbrake = handbrakeInput;
     }
 
-    public void SetHealth(float health) => currentHealth = Mathf.Clamp(health, 0f, maxHealth);
+    public void SetSANITY(float SANITY) => currentSANITY = Mathf.Clamp(SANITY, 0f, maxSANITY);
     public void SetFuel(float fuel) => currentFuel = Mathf.Clamp(fuel, 0f, maxFuel);
     public void AddFuel(float amount) => SetFuel(currentFuel + amount);
 
@@ -167,7 +177,7 @@ public class CarController : MonoBehaviour
     public void TakeDamage(float amount)
     {
         if (IsWrecked) return;
-        SetHealth(currentHealth - amount);
+        SetSANITY(currentSANITY - amount);
         LastDamageTime = Time.time;
         if (IsWrecked) Debug.Log("Car wrecked!");
     }
@@ -256,7 +266,8 @@ public class CarController : MonoBehaviour
     private int groundedCount;
     private float driftAmount;                       // 0 = normal grip, 1 = full drift
     private bool isFlipped;
-
+    private float nextRecoverTime;
+    private bool deathSpawned;
     private float nowPlayingTimer;
     private string nowPlayingName;
     private GUIStyle nowPlayingStyle;
@@ -450,7 +461,24 @@ public class CarController : MonoBehaviour
         if (nextTrackRequested) { NextTrack(); nextTrackRequested = false; }
         if (musicSource != null) musicSource.volume = musicVolume;
         if (nowPlayingTimer > 0f) nowPlayingTimer -= Time.unscaledDeltaTime;
+        if (IsWrecked && !deathSpawned) SpawnDeathPrefab();
     }
+
+    private void SpawnDeathPrefab()
+    {
+        deathSpawned = true;   // only once per death
+
+        SaveManager saveManager = FindFirstObjectByType<SaveManager>();
+        int score = saveManager != null ? saveManager.RunKills : 0;
+
+        GameObject prefab = score > highScoreThreshold ? highScoreDeathPrefab : deathPrefab;
+        if (prefab == null) return;
+
+        // world up, so it's still above the car if the car is upside down
+        Instantiate(prefab, transform.position + Vector3.up * deathSpawnHeight, Quaternion.identity);
+    }
+    
+
 
     private void ReadInput()
     {
@@ -503,14 +531,28 @@ public class CarController : MonoBehaviour
 
     private void FixedUpdate()
     {
-        // saved for KeepMomentum (used by Destructible)
+        if (IsWrecked)
+        {
+            // stop driving and sliding, but keep vertical speed so it can still fall
+            rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
+            Vector3 spin = rb.angularVelocity;
+            rb.angularVelocity = new Vector3(spin.x, 0f, spin.z);
+        }
         PreStepVelocity = rb.linearVelocity;
         PreStepAngularVelocity = rb.angularVelocity;
 
         float dt = Time.fixedDeltaTime;
         Vector3 up = transform.up;
 
-        if (recoverRequested) { Recover(); recoverRequested = false; }
+            if (recoverRequested)
+        {
+            if (Time.time >= nextRecoverTime)
+            {
+                Recover();
+                nextRecoverTime = Time.time + recoverCooldown;
+            }
+            recoverRequested = false;   // presses during the cooldown are ignored
+        }
 
         Vector3 vel = rb.GetPointVelocity(rb.worldCenterOfMass);
         speed = vel.magnitude;

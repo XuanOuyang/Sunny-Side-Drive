@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 // Saves and loads the game to a local JSON file (press Tab in game to show the save panel):
-//   - the car (health, fuel, position, facing direction)
+//   - the car (SANITY, fuel, position, facing direction)
 //   - kills: this run, best run (high score) and all-time
 public class SaveManager : MonoBehaviour
 {
@@ -77,13 +77,20 @@ public class SaveManager : MonoBehaviour
         if (data.runKills > data.bestRunKills) data.bestRunKills = data.runKills;
         if (autoSaveOnZombieKill) Save();
     }
+    
+    public void LosePoints(int amount)
+    {
+        if (resetting) return;
+        data.runKills = Mathf.Max(0, data.runKills - amount);
+        if (autoSaveOnZombieKill) Save();
+    }
 
     // EXPORT: game state -> JSON file
     public void Save()
     {
         if (car == null || resetting) return;
 
-        data.health = car.currentHealth;
+        data.SANITY = car.currentSANITY;
         data.fuel = car.currentFuel;
         data.position = car.transform.position;
         data.rotationY = car.transform.eulerAngles.y;
@@ -114,13 +121,13 @@ public class SaveManager : MonoBehaviour
         }
 
         // Saved while wrecked or out of fuel? Start a fresh run instead of loading a dead car.
-        if (data.health <= 0f || data.fuel <= 0f)
+        if (data.SANITY <= 0f || data.fuel <= 0f)
         {
             StartFreshRunData();
             Debug.Log("[SaveManager] Last run had ended, starting a new run.");
         }
 
-        car.SetHealth(data.health);
+        car.SetSANITY(data.SANITY);
         car.SetFuel(data.fuel);
 
         // Car position. Skip it if the car was saved after falling off the map.
@@ -142,13 +149,13 @@ public class SaveManager : MonoBehaviour
 
     private void StartFreshRunData()
     {
-        data.health = car != null ? car.maxHealth : 100f;
+        data.SANITY = car != null ? car.maxSANITY : 100f;
         data.fuel = car != null ? car.maxFuel : 100f;
         data.hasSavedPosition = false;
         data.runKills = 0;
     }
 
-    // After getting wrecked: new run (full health/fuel, back at the start), but keep kills and the high score.
+    // After getting wrecked: new run (full SANITY/fuel, back at the start), but keep kills and the high score.
     public void RestartRun()
     {
         StartFreshRunData();
@@ -177,7 +184,7 @@ public class SaveManager : MonoBehaviour
         else
         {
             resetting = false;
-            if (car != null) { car.SetHealth(data.health); car.SetFuel(data.fuel); }
+            if (car != null) { car.SetSANITY(data.SANITY); car.SetFuel(data.fuel); }
             Debug.LogWarning("[SaveManager] The scene couldn't reload. " +
                              "Add GrayBox to File > Build Profiles > Scene List, or just stop and press Play again.");
         }
@@ -207,7 +214,7 @@ public class SaveManager : MonoBehaviour
         GUILayout.BeginArea(new Rect(Screen.width - 310, 10, 300, Screen.height - 20));
         GUILayout.BeginVertical(GUI.skin.box);
         GUILayout.Label("SUNNY SIDE DRIVE - SAVE");
-        GUILayout.Label("Health: " + car.currentHealth.ToString("F0"));
+        GUILayout.Label("SANITY: " + car.currentSANITY.ToString("F0"));
         GUILayout.Label("Fuel: " + car.currentFuel.ToString("F0"));
         GUILayout.Label("Kills this run: " + data.runKills + "   Best: " + data.bestRunKills);
         GUILayout.Label("All-time kills: " + data.zombiesKilled);
@@ -216,7 +223,7 @@ public class SaveManager : MonoBehaviour
         GUILayout.Label("Last saved: " + data.lastSaved);
 
         // test buttons to prove saving actually works
-        if (GUILayout.Button("-10 Health (test)")) car.SetHealth(car.currentHealth - 10f);
+        if (GUILayout.Button("-10 SANITY (test)")) car.SetSANITY(car.currentSANITY - 10f);
         if (GUILayout.Button("-10 Fuel (test)")) car.SetFuel(car.currentFuel - 10f);
 
         if (GUILayout.Button("Save")) Save();

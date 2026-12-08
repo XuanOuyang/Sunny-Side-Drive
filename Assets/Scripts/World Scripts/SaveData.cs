@@ -6,7 +6,7 @@ using UnityEngine;
 public class SaveData
 {
     // Player (car) state
-    public float health = 100f;
+    public float SANITY= 100f;
     public float fuel = 100f;
     public Vector3 position;        // where the car was when saved
     public float rotationY;         // which way the car was facing

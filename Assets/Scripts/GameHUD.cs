@@ -12,7 +12,7 @@ public class GameHUD : MonoBehaviour
     [Tooltip("Size of the kills card and pause hint at the top")]
     [Range(0.4f, 1f)][SerializeField] private float topScale = 0.85f;
 
-    private Gauge speedo, fuelGauge, healthGauge;
+    private Gauge speedo, fuelGauge, SANITYGauge;
     private Text[] gearLetters;
     private Lamp fuelLamp, damageLamp, driftLamp;
     private Text killsNumber, bestText, driftText;
@@ -56,11 +56,11 @@ public class GameHUD : MonoBehaviour
 
         speedo = Gauge.Build(cluster, "Speedometer", new Vector2(0, 30), 290f, 8, 4, 62);
         fuelGauge = Gauge.Build(cluster, "Fuel Gauge", new Vector2(-310, 40), 190f, 4, 2, 36);
-        healthGauge = Gauge.Build(cluster, "Health Gauge", new Vector2(310, 40), 190f, 4, 2, 36);
+        SANITYGauge = Gauge.Build(cluster, "SANITY Gauge", new Vector2(310, 40), 190f, 4, 2, 36);
         fuelGauge.SetTickLabels(new[] { "E", "", "1/2", "", "F" });
-        healthGauge.SetTickLabels(new[] { "0", "", "", "", "100" });
+        SANITYGauge.SetTickLabels(new[] { "0", "", "", "", "100" });
         fuelGauge.SetUnit("FUEL");
-        healthGauge.SetUnit("HEALTH");
+        SANITYGauge.SetUnit("SANITY");
         UpdateSpeedLabels();
 
         // Gear letters under the speed number
@@ -150,21 +150,21 @@ public class GameHUD : MonoBehaviour
             gearLetters[i].fontSize = i == gear ? 32 : 24;
         }
 
-        // Fuel + health
+        // Fuel + SANITY
         float fuelT = car.maxFuel > 0f ? Mathf.Clamp01(car.currentFuel / car.maxFuel) : 0f;
-        float hpT = car.maxHealth > 0f ? Mathf.Clamp01(car.currentHealth / car.maxHealth) : 0f;
+        float hpT = car.maxSANITY > 0f ? Mathf.Clamp01(car.currentSANITY / car.maxSANITY) : 0f;
         bool lowFuel = fuelT < 0.2f;
-        bool lowHealth = hpT < 0.25f;
+        bool lowSANITY = hpT < 0.25f;
 
         fuelGauge.Set(fuelT, Mathf.CeilToInt(fuelT * 100f) + "%", lowFuel ? UIKit.Red : UIKit.Hex("FFB547"));
         Color hpColor = hpT > 0.5f ? Color.Lerp(UIKit.Sun, UIKit.Green, (hpT - 0.5f) * 2f)
                                    : Color.Lerp(UIKit.Red, UIKit.Sun, hpT * 2f);
-        healthGauge.Set(hpT, Mathf.CeilToInt(car.currentHealth).ToString(), hpColor);
+        SANITYGauge.Set(hpT, Mathf.CeilToInt(car.currentSANITY).ToString(), hpColor);
 
         // Warning lights 
         bool blink = Mathf.Repeat(t, 0.6f) < 0.35f;
         fuelLamp.Set(lowFuel, lowFuel && fuelT < 0.1f && !blink);
-        damageLamp.Set(lowHealth, lowHealth && !blink);
+        damageLamp.Set(lowSANITY, lowSANITY && !blink);
         driftLamp.Set(car.IsDrifting, false);
 
         // Kills 
@@ -181,10 +181,10 @@ public class GameHUD : MonoBehaviour
         killsCard.localScale = new Vector3(pop, pop, 1f);
         killsNumber.color = Color.Lerp(UIKit.Cream, UIKit.Sun, killPop);
 
-        // Hit flash / low health pulse 
+        // Hit flash / low SANITY pulse 
         float sinceHit = Time.time - car.LastDamageTime;
         float flash = sinceHit < 0.4f ? 0.55f * (1f - sinceHit / 0.4f) : 0f;
-        float pulse = lowHealth && !car.IsWrecked ? 0.18f + 0.12f * Mathf.Sin(t * 5f) : 0f;
+        float pulse = lowSANITY && !car.IsWrecked ? 0.18f + 0.12f * Mathf.Sin(t * 5f) : 0f;
         hitFlash.color = UIKit.WithAlpha(UIKit.Red, Mathf.Max(flash, pulse));
 
         // Messages 

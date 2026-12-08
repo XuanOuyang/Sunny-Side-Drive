@@ -11,7 +11,7 @@ public class CarDamageEffects : MonoBehaviour
     [Tooltip("Right taillight position (used when auto place is off). The left one is mirrored (x flipped).")]
     public Vector3 taillightOffset = new Vector3(0.25f, 0.25f, -1.0f);
 
-    [Header("When it kicks in (fraction of max health)")]
+    [Header("When it kicks in (fraction of max SANITY)")]
     [Range(0f, 1f)] public float smokeStartsAt = 0.5f;
     [Range(0f, 1f)] public float criticalAt = 0.25f;
 
@@ -21,6 +21,9 @@ public class CarDamageEffects : MonoBehaviour
     public float lightSmokeRate = 6f;
     public float heavySmokeRate = 40f;
 
+    [Header("Taillight toggle")]
+    [Tooltip("Untick to have no taillights. Set before pressing Play.")]
+    public bool useTaillights = true;
     [Header("Taillights")]
     public Color taillightColor = new Color(1f, 0.12f, 0.1f);
     [Tooltip("Size of each taillight (width, height, depth)")]
@@ -44,6 +47,8 @@ public class CarDamageEffects : MonoBehaviour
         smoke = MakeSmoke();
         sparks = MakeSparks();
 
+        if (!useTaillights) return;
+
         Vector3 tail = autoPlaceTaillights ? FindTaillightSpot() : taillightOffset;
         rightLight = MakeTaillight("Taillight R", tail, out rightBulb);
         Vector3 leftPos = new Vector3(-tail.x, tail.y, tail.z);
@@ -54,7 +59,7 @@ public class CarDamageEffects : MonoBehaviour
     private void Update()
     {
         if (car == null) return;
-        float hp = car.maxHealth > 0f ? Mathf.Clamp01(car.currentHealth / car.maxHealth) : 1f;
+        float hp = car.maxSANITY > 0f ? Mathf.Clamp01(car.currentSANITY / car.maxSANITY) : 1f;
         bool wrecked = car.IsWrecked;
 
         // 0 = just started smoking, 1 = about to die
@@ -62,7 +67,7 @@ public class CarDamageEffects : MonoBehaviour
         bool smoking = wrecked || hp < smokeStartsAt;
         bool critical = wrecked || hp < criticalAt;
 
-        // Smoke: more, bigger and darker as health drops
+        // Smoke: more, bigger and darker as SANITY drops
         var emission = smoke.emission;
         emission.rateOverTime = smoking ? Mathf.Lerp(lightSmokeRate, heavySmokeRate, damage) : 0f;
         var main = smoke.main;
@@ -93,7 +98,8 @@ public class CarDamageEffects : MonoBehaviour
         }
         SetTaillight(rightLight, rightBulb, right);
         SetTaillight(leftLight, leftBulb, left);
-
+        
+        if (tailSparks == null) return;   // taillights are turned off
         // Left taillight pops when it breaks, then sparks now and then while broken
         if (critical && !leftDead) { tailSparks.Emit(20); tailSparkTimer = Random.Range(1f, 2.5f); }
         leftDead = critical;

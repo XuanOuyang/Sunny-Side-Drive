@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// A repair kit. Drive into it to get health back. Works like FuelPickup.
+// A repair kit. Drive into it to get SANITY back. Works like FuelPickup.
 [RequireComponent(typeof(Collider))]
 public class RepairPickup : MonoBehaviour
 {
@@ -47,10 +47,10 @@ public class RepairPickup : MonoBehaviour
         if (Time.time - spawnTime < pickupDelay) return;   // just dropped, wait a moment
 
         CarController car = other.attachedRigidbody.GetComponent<CarController>();
-        if (car == null || car.currentHealth >= car.maxHealth) return;   // full health: leave it
+        if (car == null || car.currentSANITY >= car.maxSANITY) return;   // full SANITY: leave it
 
-        car.SetHealth(car.currentHealth + healAmount);
-        Debug.Log("Picked up repair kit, health now " + car.currentHealth.ToString("0"));
+        car.SetSANITY(car.currentSANITY + healAmount);
+        Debug.Log("Picked up repair kit, SANITY now " + car.currentSANITY.ToString("0"));
 
         if (respawnSeconds > 0f) { respawnTimer = respawnSeconds; SetAvailable(false); }
         else Destroy(gameObject);
