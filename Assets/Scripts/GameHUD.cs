@@ -115,7 +115,7 @@ public class GameHUD : MonoBehaviour
         UIKit.Stretch(wreckedScreen);
         var wdim = UIKit.Img(wreckedScreen, "Dim", UIKit.Square, new Color(0.05f, 0.03f, 0.06f, 0.65f));
         UIKit.Stretch(wdim.rectTransform);
-        Text wt = UIKit.ShadowLabel(wreckedScreen, "WRECKED", 140, UIKit.Red);
+        Text wt = UIKit.ShadowLabel(wreckedScreen, "You've Become A ZOMBIE", 140, UIKit.Red);
         UIKit.Center(wt.rectTransform, new Vector2(0, 120), new Vector2(1400, 170));
         wreckedScore = UIKit.ShadowLabel(wreckedScreen, "", 40, UIKit.Cream);
         UIKit.Center(wreckedScore.rectTransform, new Vector2(0, 10), new Vector2(1400, 60));

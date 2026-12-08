@@ -56,6 +56,11 @@ public class RepairPickup : MonoBehaviour
         else Destroy(gameObject);
     }
 
+    private void OnTriggerStay(Collider other)
+    {
+        OnTriggerEnter(other);   // keep checking while the car is inside
+    }
+
     private void SetAvailable(bool value)
     {
         available = value;

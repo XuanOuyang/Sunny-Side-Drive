@@ -1,12 +1,9 @@
 using UnityEngine;
 
-/// BRUTE: a ZombieNew that takes half damage and charges.
-/// When the car is at medium range it plants its feet, glows red and swells (the telegraph),
-/// then charges in a straight line.
-///   - Hit the car: big damage and a shove.
-///   - Miss (or hit a wall): stunned, armor off. That's your chance.
-/// Set Max Health, Move Speed, Attack Damage and Attack Interval in the inspector for the
-/// Brute's size and close-range melee, as on any ZombieNew.
+/// BRUTE: a ZombieNew that takes half damage and has two separate moves.
+///   CHARGE (medium range): glows red, swells, charges in a straight line. Damage + shove.
+///   FLING (close range): glows yellow, swells, throws the car up and turns it.
+/// Missing either one leaves it stunned with armor off.
 public class ZombieNewBrute : ZombieNew
 {
     [Header("Brute armor")]
@@ -18,7 +15,7 @@ public class ZombieNewBrute : ZombieNew
     public float chargeMaxRange = 16f;
     [Tooltip("Telegraph time: it glows red and swells before charging")]
     public float windUpTime = 1f;
-    [Tooltip("How much it swells during the wind-up (0.15 = 15% bigger)")]
+    [Tooltip("How much it swells during a wind-up (0.15 = 15% bigger)")]
     public float windUpSwell = 0.15f;
     public float chargeSpeed = 12f;
     public float chargeDuration = 1.3f;
@@ -27,14 +24,31 @@ public class ZombieNewBrute : ZombieNew
     public float chargeDamage = 25f;
     [Tooltip("How hard the charge shoves the car (m/s)")]
     public float chargeShove = 7f;
-    [Tooltip("Missed charge = stunned this long, armor off")]
-    public float stunnedTime = 2.5f;
     public Color windUpColor = new Color(1f, 0.1f, 0.05f);
+
+    [Header("Brute car fling")]
+    public float bruteFlingRange = 4f;
+    public float bruteFlingWindUp = 0.7f;
+    public float bruteFlingCooldown = 6f;
+    public float bruteFlingDamage = 15f;
+    [Tooltip("Upward speed given to the car (m/s)")]
+    public float bruteFlingUp = 9f;
+    [Tooltip("Spin left/right (rad/s)")]
+    public float bruteFlingSpin = 3.5f;
+    [Tooltip("Sideways tilt (rad/s). Raise it to roll the car more")]
+    public float bruteFlingRoll = 1f;
+    public Color bruteFlingColor = Color.yellow;
+
+    [Header("Brute stun")]
+    [Tooltip("Minimum gap after one move hits before the other can start")]
+    public float delayBetweenMoves = 2f;
+    [Tooltip("Missed move = stunned this long, armor off")]
+    public float stunnedTime = 2.5f;
     public Color stunnedColor = new Color(0.4f, 0.6f, 1f);
 
-    private enum BruteState { Normal, WindUp, Charge, Stunned }
+    private enum BruteState { Normal, WindUp, Charge, Stunned, FlingWindUp }
     private BruteState bs = BruteState.Normal;
-    private float timer, cooldownTimer;
+    private float timer, cooldownTimer, bruteFlingTimer;
     private Vector3 chargeDir;
     private Vector3 baseScale;
 
@@ -49,27 +63,20 @@ public class ZombieNewBrute : ZombieNew
     {
         animSpeed = 0f;
         if (cooldownTimer > 0f) cooldownTimer -= dt;
+        if (bruteFlingTimer > 0f) bruteFlingTimer -= dt;
 
         switch (bs)
         {
             case BruteState.Normal:
-                if (!ChargeReady(pos)) return false;
-                Enter(BruteState.WindUp);
-                return true;
+                if (FlingReady(pos)) { Enter(BruteState.FlingWindUp); return true; }
+                if (ChargeReady(pos)) { Enter(BruteState.WindUp); return true; }
+                return false;
 
             case BruteState.WindUp:
-            {
                 // stand still, face the car, swell up
-                Vector3 face = Flat(car.position - pos);
-                if (face.sqrMagnitude > 0.001f) RotateTowards(face.normalized, dt);
-
-                timer -= dt;
-                float t = 1f - Mathf.Clamp01(timer / Mathf.Max(0.01f, windUpTime));
-                transform.localScale = baseScale * (1f + windUpSwell * t);
-
+                FaceAndSwell(pos, dt, windUpTime);
                 if (timer <= 0f) Enter(BruteState.Charge);
                 return true;
-            }
 
             case BruteState.Charge:
             {
@@ -83,12 +90,29 @@ public class ZombieNewBrute : ZombieNew
                 if (!carCtrl.IsWrecked && Flat(car.position - pos).magnitude <= chargeHitDistance)
                 {
                     HitCar();
+                    bruteFlingTimer = Mathf.Max(bruteFlingTimer, delayBetweenMoves);
                     Enter(BruteState.Normal);
                 }
                 else if (wallAhead || timer <= 0f)
                 {
                     Enter(BruteState.Stunned);   // missed
                 }
+                return true;
+            }
+
+            case BruteState.FlingWindUp:
+            {
+                FaceAndSwell(pos, dt, bruteFlingWindUp);
+                if (timer > 0f) return true;
+
+                Vector3 toCar = Flat(car.position - pos);
+                if (!carCtrl.IsWrecked && toCar.magnitude <= bruteFlingRange)
+                {
+                    BruteFling(toCar.normalized);
+                    cooldownTimer = Mathf.Max(cooldownTimer, delayBetweenMoves);
+                    Enter(BruteState.Normal);
+                }
+                else Enter(BruteState.Stunned);   // missed
                 return true;
             }
 
@@ -102,6 +126,16 @@ public class ZombieNewBrute : ZombieNew
         return false;
     }
 
+    private void FaceAndSwell(Vector3 pos, float dt, float duration)
+    {
+        Vector3 face = Flat(car.position - pos);
+        if (face.sqrMagnitude > 0.001f) RotateTowards(face.normalized, dt);
+
+        timer -= dt;
+        float t = 1f - Mathf.Clamp01(timer / Mathf.Max(0.01f, duration));
+        transform.localScale = baseScale * (1f + windUpSwell * t);
+    }
+
     private bool ChargeReady(Vector3 pos)
     {
         if (!IsAware || cooldownTimer > 0f || carCtrl == null || carCtrl.IsWrecked) return false;
@@ -109,9 +143,16 @@ public class ZombieNewBrute : ZombieNew
         return d >= chargeMinRange && d <= chargeMaxRange;
     }
 
+    private bool FlingReady(Vector3 pos)
+    {
+        if (!IsAware || bruteFlingTimer > 0f || carCtrl == null || carCtrl.IsWrecked) return false;
+        return Flat(car.position - pos).magnitude <= bruteFlingRange;
+    }
+
     private void Enter(BruteState next)
     {
-        if (bs == BruteState.WindUp) transform.localScale = baseScale;   // shrink back after the telegraph
+        // shrink back after a telegraph
+        if (bs == BruteState.WindUp || bs == BruteState.FlingWindUp) transform.localScale = baseScale;
         bs = next;
 
         switch (next)
@@ -132,6 +173,13 @@ public class ZombieNewBrute : ZombieNew
                 break;
             }
 
+            case BruteState.FlingWindUp:
+                timer = bruteFlingWindUp;
+                bruteFlingTimer = bruteFlingCooldown;
+                Flash(bruteFlingColor, bruteFlingWindUp);   // yellow = "fling incoming"
+                SetAnimTrigger("WindUp");
+                break;
+
             case BruteState.Stunned:
                 timer = stunnedTime;
                 Flash(stunnedColor, 0.5f);             // blue = "vulnerable"
@@ -140,6 +188,7 @@ public class ZombieNewBrute : ZombieNew
         }
     }
 
+    // charge: damage and shove only
     private void HitCar()
     {
         carCtrl.TakeDamage(chargeDamage);
@@ -149,13 +198,25 @@ public class ZombieNewBrute : ZombieNew
         SetAnimTrigger("Attack");
     }
 
+    // separate move: throw the car up and turn it
+    private void BruteFling(Vector3 away)
+    {
+        carCtrl.TakeDamage(bruteFlingDamage);
+        float side = Random.value < 0.5f ? -1f : 1f;   // random spin direction
+        Transform c = carCtrl.transform;
+        carCtrl.Fling(away * 2f + Vector3.up * bruteFlingUp,
+                      c.up * (bruteFlingSpin * side) + c.forward * (bruteFlingRoll * side));
+        CameraFollow.Shake(0.45f, 0.35f);
+        SetAnimTrigger("Attack");
+    }
+
     protected override float ModifyIncomingDamage(float amount)
         => bs == BruteState.Stunned ? amount : amount * armorMultiplier;
 
     protected override bool CanBeStaggered => false;   // too heavy to be knocked around
 
-    // don't paint over the red / blue telegraph glow with the hit flash
-    protected override bool SuppressHitFlash => bs == BruteState.WindUp || bs == BruteState.Stunned;
+    // don't paint over the telegraph / stun glow with the hit flash
+    protected override bool SuppressHitFlash => bs != BruteState.Normal && bs != BruteState.Charge;
 
     protected override void OnDeath()
     {

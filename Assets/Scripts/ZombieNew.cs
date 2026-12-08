@@ -24,9 +24,15 @@ public class ZombieNew : MonoBehaviour, IDamageable
     [Tooltip("Knockback speed = car impact speed * this")]
     public float knockbackMultiplier = 0.8f;
     public float minKnockbackSpeed = 4f;
-    public float flingUp = 4f;
+    public float flingupnew = 4f;
     public float destroyDelay = 1f;
     public Color hitFlashColor = new Color(1f, 0.25f, 0.2f);
+    [Header("Death drop (optional)")]
+    [Tooltip("Leave empty to drop nothing")]
+    public GameObject deathDropPrefab;
+    [Range(0f, 1f)] public float deathDropChance = 1f;
+    [Tooltip("Height above the zombie's feet")]
+    public float deathDropHeight = 0.7f;
 
     [Header("Detecting the car")]
     [Tooltip("How far it can see the car (needs a clear line of sight)")]
@@ -588,8 +594,14 @@ public class ZombieNew : MonoBehaviour, IDamageable
         rb.mass = 60f;
 
         float knockSpeed = Mathf.Max(minKnockbackSpeed, impactKmh / 3.6f * knockbackMultiplier);
-        rb.linearVelocity = hitDir * knockSpeed + Vector3.up * (flingUp + impactKmh * 0.03f);
+        rb.linearVelocity = hitDir * knockSpeed + Vector3.up * (flingupnew + impactKmh * 0.03f);
         rb.angularVelocity = UnityEngine.Random.insideUnitSphere * 8f;
+
+        if (deathDropPrefab != null && UnityEngine.Random.value < deathDropChance)
+        {
+            Vector3 dropPos = transform.position + Vector3.up * (deathDropHeight - groundOffset);
+            Instantiate(deathDropPrefab, dropPos, Quaternion.identity);
+        }
 
         Killed?.Invoke(this);
         Destroy(gameObject, destroyDelay);

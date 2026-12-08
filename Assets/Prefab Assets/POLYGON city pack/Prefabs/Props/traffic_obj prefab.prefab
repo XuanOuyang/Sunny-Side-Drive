@@ -126,7 +126,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7324600993a809f4894c4122edb22d22, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Destructible
-  minBreakSpeedKmh: 15
+  minBreakSpeedKmh: 3
   destroyTarget: {fileID: 1902530880653180}
   breakEffectPrefab: {fileID: 2054803858064431036, guid: 500c1d6ddd48f2c4092af85e4e941eb2, type: 3}
   effectLifetime: 3
