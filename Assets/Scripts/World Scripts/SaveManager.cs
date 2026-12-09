@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -65,19 +66,24 @@ public class SaveManager : MonoBehaviour
         if (TabPressed()) panelVisible = !panelVisible;
     }
 
-    private void OnSpecialZombieKilled(ZombieBase z) => CountKill();
-    private void OnZombieKilled(ZombieDummy z) => CountKill();
-    private void OnNewZombieKilled(ZombieNew z) => CountKill();
+    private void OnSpecialZombieKilled(ZombieBase z) => CountKill(z.gameObject);
+    private void OnZombieKilled(ZombieDummy z) => CountKill(z.gameObject);
+    private void OnNewZombieKilled(ZombieNew z) => CountKill(z.gameObject);
 
-    private void CountKill()
+    private readonly Dictionary<GameObject, float> lastKillTime = new Dictionary<GameObject, float>();
+
+    private void CountKill(GameObject zombie)
     {
         if (resetting) return;
+        if (lastKillTime.TryGetValue(zombie, out float t) && Time.time - t < 1f) return;
+        lastKillTime[zombie] = Time.time;
+
         data.zombiesKilled++;
         data.runKills++;
         if (data.runKills > data.bestRunKills) data.bestRunKills = data.runKills;
         if (autoSaveOnZombieKill) Save();
     }
-    
+
     public void LosePoints(int amount)
     {
         if (resetting) return;
