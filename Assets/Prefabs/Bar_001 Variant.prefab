@@ -117,7 +117,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e7f89eab27fa544629ef62742613b502, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RepairPickup
-  healAmount: 30
+  healAmount: 10
   respawnSeconds: 0
   pickupDelay: 0
   spinSpeed: 90

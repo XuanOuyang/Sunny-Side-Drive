@@ -466,16 +466,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 02d170e0587664b349ae1a5879d5d40d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZombieBrute
-  maxHealth: 200
+  maxHealth: 600
   staggerTime: 0.25
   staggerKnockbackMultiplier: 0.3
   animator: {fileID: 4741557388233969330}
   moveSpeedParam: MoveSpeed
   knockbackMultiplier: 0.8
   minKnockbackSpeed: 4
-  flingUp: 4
+  flingupnew: 4
   destroyDelay: 1
   hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  deathDropPrefab: {fileID: 1605445007680234791, guid: 5c2c0484d44d5624a8ed46988cf85ef7, type: 3}
+  deathDropChance: 1
+  deathDropHeight: 0.7
   sightRange: 25
   viewAngle: 140
   hearingRange: 10
@@ -515,8 +518,17 @@ MonoBehaviour:
   chargeHitDistance: 2.6
   chargeDamage: 25
   chargeShove: 7
-  stunnedTime: 2.5
   windUpColor: {r: 1, g: 0.1, b: 0.05, a: 1}
+  bruteFlingRange: 4
+  bruteFlingWindUp: 0.7
+  bruteFlingCooldown: 6
+  bruteFlingDamage: 15
+  bruteFlingUp: 20
+  bruteFlingSpin: 8.25
+  bruteFlingRoll: 5.14
+  bruteFlingColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  delayBetweenMoves: 2
+  stunnedTime: 3.63
   stunnedColor: {r: 0.4, g: 0.6, b: 1, a: 1}
 --- !u!1 &3989792017088858482
 GameObject:

@@ -8,8 +8,10 @@ using UnityEngine.UI;
 // Put this on an empty GameObject in the MainMenu scene. It builds the whole screen by itself.
 public class MainMenu : MonoBehaviour
 {
-    [Tooltip("Name of the level scene to load (must be in File > Build Profiles > Scene List)")]
+    [Tooltip("Scene loaded by Continue (must be in File > Build Profiles > Scene List)")]
     [SerializeField] private string gameSceneName = "WhiteBox";
+    [Tooltip("Scene loaded by Play / New Game on a fresh start")]
+    [SerializeField] private string storySceneName = "Story";
     [Tooltip("Must match SaveManager's file name")]
     [SerializeField] private string saveFileName = "sunnyside_save.json";
 
@@ -17,7 +19,7 @@ public class MainMenu : MonoBehaviour
     private MenuScreen current = MenuScreen.Intro;
 
     private RectTransform introRoot, menuRoot, settingsRoot, titleBlock;
-    private Text pressAnyKey;
+    private Text pressAnyKey, bestScoreText;
     private Selectable firstMenuButton, firstSettingsControl;
     private readonly List<RectTransform> roadDashes = new List<RectTransform>();
     private RectTransform sunRt;
@@ -115,22 +117,23 @@ public class MainMenu : MonoBehaviour
         bool hasSave = File.Exists(SavePath);
         if (hasSave)
         {
-            firstMenuButton = UIKit.MakeButton(col, "Continue", Play);
-            UIKit.MakeButton(col, "New Game", NewGame);
+            firstMenuButton = UIKit.MakeButton(col, "Continue", Continue);   // -> game
+            UIKit.MakeButton(col, "New Game", NewGame);                      // -> story
         }
         else
         {
-            firstMenuButton = UIKit.MakeButton(col, "Play", Play);
+            firstMenuButton = UIKit.MakeButton(col, "Play", NewGame);        // fresh start -> story
         }
         UIKit.MakeButton(col, "Settings", ShowSettings);
         UIKit.MakeButton(col, "Quit", Quit);
 
-        // Best score from the save file
+        // Best score from the save file (moved right, tilted left, pulsed in Update)
         string best = ReadBestScore();
         if (best != null)
         {
-            Text bestText = UIKit.ShadowLabel(menuRoot, best, 30, UIKit.Cream);
-            UIKit.Place(bestText.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 640), new Vector2(900, 44));
+            bestScoreText = UIKit.ShadowLabel(menuRoot, best, 30, UIKit.Cream);
+            UIKit.Place(bestScoreText.rectTransform, new Vector2(0.5f, 0f), new Vector2(350, 640), new Vector2(900, 44));
+            bestScoreText.rectTransform.localEulerAngles = new Vector3(0f, 0f, -12f);
         }
 
         Text hint = UIKit.Label(menuRoot, "WASD DRIVE   ·   SPACE DRIFT   ·   R Radio Station   ·   ESC PAUSE", 24, UIKit.WithAlpha(UIKit.Cream, 0.85f));
@@ -152,6 +155,7 @@ public class MainMenu : MonoBehaviour
         {
             SaveData d = JsonUtility.FromJson<SaveData>(File.ReadAllText(SavePath));
             if (d == null || d.zombiesKilled == 0) return null;
+
             return "BEST RUN: " + d.bestRunKills + " KILLS   ·   ALL TIME: " + d.zombiesKilled;
         }
         catch { return null; }
@@ -189,7 +193,9 @@ public class MainMenu : MonoBehaviour
     }
 
     // buttons
-    private void Play()
+
+    // Continue: straight into the game, keeps the save
+    private void Continue()
     {
         if (!Application.CanStreamedLevelBeLoaded(gameSceneName))
         {
@@ -199,10 +205,16 @@ public class MainMenu : MonoBehaviour
         SceneManager.LoadScene(gameSceneName);
     }
 
+    // Play (no save) and New Game: wipe any save, go to the story first
     private void NewGame()
-    {   
-        if (File.Exists(SavePath)) File.Delete(SavePath);   // wipe progress, then start
-        SceneManager.LoadScene("Story");
+    {
+        if (!Application.CanStreamedLevelBeLoaded(storySceneName))
+        {
+            Debug.LogError("Scene '" + storySceneName + "' isn't in File > Build Profiles > Scene List.");
+            return;
+        }
+        if (File.Exists(SavePath)) File.Delete(SavePath);
+        SceneManager.LoadScene(storySceneName);
     }
 
     private void Quit()
@@ -238,6 +250,13 @@ public class MainMenu : MonoBehaviour
         // Sun gently pulses
         float s = 1f + Mathf.Sin(t * 1.5f) * 0.03f;
         sunRt.localScale = new Vector3(s, s, 1f);
+
+        // Minecraft-style shrink/grow pulse on the tilted best score label
+        if (bestScoreText != null)
+        {
+            float pulse = 1f + Mathf.Abs(Mathf.Sin(t * 5f)) * 0.14f;
+            bestScoreText.rectTransform.localScale = new Vector3(pulse, pulse, 1f);
+        }
 
         // Title bobs on the intro, slides up when the menu is open
         menuSlide = Mathf.MoveTowards(menuSlide, current == MenuScreen.Intro ? 0f : 1f, dt * 3f);

@@ -713,9 +713,6 @@ GameObject:
   - component: {fileID: 1287494597097972283}
   - component: {fileID: 3398842524030973195}
   - component: {fileID: 7865737969508172582}
-  - component: {fileID: 4026419577712983903}
-  - component: {fileID: 5654995227745132968}
-  - component: {fileID: 1058332696782310711}
   - component: {fileID: 7468601772495006336}
   m_Layer: 0
   m_Name: Stalker
@@ -813,112 +810,6 @@ CapsuleCollider:
   m_Height: 1
   m_Direction: 1
   m_Center: {x: 0, y: 0.5, z: 0}
---- !u!114 &4026419577712983903
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6650692889269572185}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 58d6da23a2cbdbf419e581162aa2eaaf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_target: {fileID: 0}
-  m_moveSpeed: 0.3
-  m_turnSpeed: 100
-  m_stoppingDistance: 1.2
-  m_animator: {fileID: 1287494597097972283}
-  m_rigidBody: {fileID: 3398842524030973195}
---- !u!114 &5654995227745132968
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6650692889269572185}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a5db2de3ff0a54258a6c24ba5fa794aa, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ZombieDummy
-  maxHealth: 100
-  damagePerKmh: 3
-  minDamageSpeedKmh: 8
-  detectRange: 40
-  moveSpeed: 2.6
-  speedVariation: 0.6
-  turnSpeed: 6
-  separationRadius: 1.4
-  carHalfWidth: 1
-  carHalfLength: 2.2
-  attackDamage: 6
-  attackInterval: 1
-  attackReach: 0.9
-  maxCarSpeedToAttackKmh: 12
-  stunTime: 0.8
-  flingUp: 5
-  carSlowOnKill: 0.08
-  carSlowOnBump: 0.4
-  hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
-  respawn: 1
-  hideAfterDeath: 3
-  respawnDelayMin: 4
-  respawnDelayMax: 8
-  spawnDistanceMin: 25
-  spawnDistanceMax: 40
-  groundTag: Ground
---- !u!114 &1058332696782310711
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6650692889269572185}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d3cea15a35093774d83df17fd7423341, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ZombieCar
-  maxHealth: 100
-  staggerTime: 0.25
-  staggerKnockbackMultiplier: 0.3
-  animator: {fileID: 1287494597097972283}
-  moveSpeedParam: MoveSpeed
-  knockbackMultiplier: 0.8
-  minKnockbackSpeed: 4
-  flingUp: 4
-  destroyDelay: 1
-  hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
-  sightRange: 25
-  viewAngle: 140
-  hearingRange: 10
-  eyeHeight: 1.5
-  senseInterval: 0.2
-  forgetTime: 6
-  roamSpeedMultiplier: 0.5
-  roamRadius: 12
-  leashRadius: 40
-  roamPauseRange: {x: 1, y: 4}
-  roamPointTimeout: 10
-  moveSpeed: 1.4
-  speedVariation: 0.3
-  turnSpeed: 200
-  separationRadius: 1.4
-  carHalfWidth: 1
-  carHalfLength: 2.2
-  weaveAmount: 0.35
-  weaveFrequency: 1.2
-  attackDamage: 6
-  attackInterval: 1
-  attackReach: 0.9
-  maxCarSpeedToAttackKmh: 12
-  pivotAtFeet: 1
-  groundTag: Ground
-  fallGravity: 25
-  groundSnapDistance: 0.5
-  killY: -100
 --- !u!114 &7468601772495006336
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -938,9 +829,12 @@ MonoBehaviour:
   moveSpeedParam: MoveSpeed
   knockbackMultiplier: 0.8
   minKnockbackSpeed: 4
-  flingUp: 4
+  flingupnew: 4
   destroyDelay: 1
   hitFlashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  deathDropPrefab: {fileID: 0}
+  deathDropChance: 1
+  deathDropHeight: 0.7
   sightRange: 25
   viewAngle: 140
   hearingRange: 10
