@@ -190,7 +190,14 @@ public class CarController : MonoBehaviour
         Vector3 flat = new Vector3(v.x, 0f, v.z) * (1f - Mathf.Clamp01(fraction));
         rb.linearVelocity = new Vector3(flat.x, v.y, flat.z);
     }
+    private float flingTimer;
 
+    public void Fling(Vector3 velocity, Vector3 spin)
+    {
+        rb.AddForce(velocity, ForceMode.VelocityChange);
+        rb.AddTorque(spin, ForceMode.VelocityChange);
+        flingTimer = 0.25f;   // time to leave the ground before the turn limit returns
+    }
     // keep = 1 fully restores the speed from before the impact, 0 changes nothing
     public void KeepMomentum(float keep)
     {
@@ -812,7 +819,13 @@ public class CarController : MonoBehaviour
     }
 
     private void ApplyDriftAssist(Vector3 up)
-    {
+    {   
+        if (flingTimer > 0f)
+        {
+            flingTimer -= Time.fixedDeltaTime;
+            return;
+        }
+
         if (driftAmount > 0.01f)
         {
             float dir = forwardSpeed >= 0f ? 1f : -1f;

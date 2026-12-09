@@ -200,9 +200,9 @@ public class MainMenu : MonoBehaviour
     }
 
     private void NewGame()
-    {
+    {   
         if (File.Exists(SavePath)) File.Delete(SavePath);   // wipe progress, then start
-        Play();
+        SceneManager.LoadScene("Story");
     }
 
     private void Quit()

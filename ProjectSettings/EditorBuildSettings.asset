@@ -9,6 +9,9 @@ EditorBuildSettings:
     path: Assets/Scenes/MainMenu.unity
     guid: a667ba4e70a0b48dcb5ac4d71acc208d
   - enabled: 1
+    path: Assets/Scenes/Story.unity
+    guid: 0d2c08e4d97d529459ff9a4f1ab92afa
+  - enabled: 1
     path: Assets/Scenes/WhiteBox.unity
     guid: 6ea7db6b1c0257a4985e4f932b6d6ca5
   - enabled: 0
