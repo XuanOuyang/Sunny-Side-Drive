@@ -20,6 +20,12 @@ public class TimedSpawner : MonoBehaviour
     [Tooltip("Won't spawn while this many of its spawned objects are still alive")]
     public int maxAlive = 10;
 
+    [Header("Player distance")]
+    [Tooltip("Won't spawn while the player is closer than this (metres) to the spawner. 0 = always spawn")]
+    public float minPlayerDistance = 25f;
+    [Tooltip("The player. Left empty, it finds the car automatically")]
+    public Transform player;
+
     [Header("Position")]
     [Tooltip("Random spread around the spawner, in metres")]
     public float spawnRadius = 3f;
@@ -37,6 +43,19 @@ public class TimedSpawner : MonoBehaviour
     private void Start()
     {
         timer = startDelay;
+        if (player == null)
+        {
+            CarController car = FindFirstObjectByType<CarController>();
+            if (car != null) player = car.transform;
+        }
+    }
+
+    private bool PlayerTooClose()
+    {
+        if (player == null || minPlayerDistance <= 0f) return false;
+        Vector3 d = player.position - transform.position;
+        d.y = 0f;
+        return d.sqrMagnitude < minPlayerDistance * minPlayerDistance;
     }
 
     private void Update()
@@ -51,6 +70,9 @@ public class TimedSpawner : MonoBehaviour
 
         // Too many alive: wait and re-check next frame
         if (maxAlive > 0 && alive.Count >= maxAlive) return;
+
+        // Player is right next to the spawner: wait until they drive away (so zombies don't pop in on screen)
+        if (PlayerTooClose()) return;
 
         int count = countPerSpawn;
         if (maxAlive > 0) count = Mathf.Min(count, maxAlive - alive.Count);
@@ -86,5 +108,10 @@ public class TimedSpawner : MonoBehaviour
     {
         Gizmos.color = Color.green;
         Gizmos.DrawWireSphere(transform.position, spawnRadius);
+        if (minPlayerDistance > 0f)
+        {
+            Gizmos.color = Color.red;   // no-spawn zone around the spawner
+            Gizmos.DrawWireSphere(transform.position, minPlayerDistance);
+        }
     }
 }

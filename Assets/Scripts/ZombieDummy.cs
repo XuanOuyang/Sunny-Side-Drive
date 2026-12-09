@@ -291,6 +291,9 @@ public class ZombieDummy : MonoBehaviour
     // getting hit
     private void OnTriggerEnter(Collider other)
     {
+        // Unity still sends trigger events to disabled scripts. If this zombie uses ZombieNew instead
+        // (ZombieDummy switched off on the prefab), ignore the hit so the kill isn't counted twice.
+        if (!enabled) return;
         if (IsDead || hitCooldown > 0f) return;
 
         Rigidbody hitRb = other.attachedRigidbody;

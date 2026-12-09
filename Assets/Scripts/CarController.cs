@@ -477,7 +477,7 @@ public class CarController : MonoBehaviour
         // world up, so it's still above the car if the car is upside down
         Instantiate(prefab, transform.position + Vector3.up * deathSpawnHeight, Quaternion.identity);
     }
-    
+
 
 
     private void ReadInput()
@@ -544,7 +544,7 @@ public class CarController : MonoBehaviour
         float dt = Time.fixedDeltaTime;
         Vector3 up = transform.up;
 
-            if (recoverRequested)
+        if (recoverRequested)
         {
             if (Time.time >= nextRecoverTime)
             {
