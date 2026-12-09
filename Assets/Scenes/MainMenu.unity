@@ -291,6 +291,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenu
   gameSceneName: WhiteBox
+  storySceneName: Story
   saveFileName: sunnyside_save.json
 --- !u!1 &961739749
 GameObject:
