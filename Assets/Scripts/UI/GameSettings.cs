@@ -10,6 +10,7 @@ public static class GameSettings
     private const string FullscreenKey = "settings_fullscreen";
     private const string MphKey = "settings_mph";
     private const string ShakeKey = "settings_shake";
+    private const string BabyModeKey = "settings_babymode";
 
     public static float Volume
     {
@@ -36,6 +37,13 @@ public static class GameSettings
         set => PlayerPrefs.SetInt(MphKey, value ? 1 : 0);
     }
 
+    // Baby mode: unlocks F (flip the car back over) and Tab (save panel). Off by default
+    public static bool BabyMode
+    {
+        get => PlayerPrefs.GetInt(BabyModeKey, 0) == 1;
+        set => PlayerPrefs.SetInt(BabyModeKey, value ? 1 : 0);
+    }
+
     public static bool ScreenShake
     {
         get => PlayerPrefs.GetInt(ShakeKey, 1) == 1;
@@ -57,7 +65,7 @@ public static class GameSettings
     public static RectTransform BuildPanel(Transform parent, UnityEngine.Events.UnityAction onBack, out Selectable firstSelectable)
     {
         var panel = UIKit.NewRect("Settings Panel", parent);
-        UIKit.Center(panel, Vector2.zero, new Vector2(900, 700));
+        UIKit.Center(panel, Vector2.zero, new Vector2(900, 790));
         var bg = panel.gameObject.AddComponent<Image>();
         bg.sprite = UIKit.Rounded; bg.type = Image.Type.Sliced; bg.color = UIKit.PanelDark;
 
@@ -65,7 +73,7 @@ public static class GameSettings
         UIKit.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -40), new Vector2(800, 80));
 
         var col = UIKit.Column(panel, "Options", 14);
-        UIKit.Center(col, new Vector2(0, -10), new Vector2(760, 460));
+        UIKit.Center(col, new Vector2(0, -5), new Vector2(760, 540));
 
         Slider volume = UIKit.MakeSlider(col, "Master Volume", Volume, v => Volume = v);
 
@@ -74,6 +82,7 @@ public static class GameSettings
         UIKit.MakeChoice(col, "Fullscreen", new[] { "Off", "On" }, Fullscreen ? 1 : 0, i => Fullscreen = i == 1);
         UIKit.MakeChoice(col, "Speed Units", new[] { "km/h", "mph" }, UseMph ? 1 : 0, i => UseMph = i == 1);
         UIKit.MakeChoice(col, "Screen Shake", new[] { "Off", "On" }, ScreenShake ? 1 : 0, i => ScreenShake = i == 1);
+        UIKit.MakeChoice(col, "Baby Mode", new[] { "Off", "On" }, BabyMode ? 1 : 0, i => BabyMode = i == 1);   // unlocks F + Tab
 
         Button back = UIKit.MakeButton(panel, "Back", onBack, 320, 70);
         UIKit.Place((RectTransform)back.transform, new Vector2(0.5f, 0f), new Vector2(0, 40), new Vector2(320, 70));

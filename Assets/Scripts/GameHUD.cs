@@ -17,6 +17,15 @@ public class GameHUD : MonoBehaviour
     private Lamp fuelLamp, damageLamp, driftLamp;
     private Text killsNumber, bestText, driftText;
     private RectTransform killsCard;
+
+    [Tooltip("How many zombies you need to kill to beat the level")]
+    [SerializeField] private int killGoal = 26;
+    private RectTransform checkBadge;      // green check that appears left of the number at the goal
+    private Image killStripe;
+    private Text goalBanner;
+    private RectTransform babyModeTag;
+    private bool goalReached;
+    private float goalBannerTimer;
     private Image hitFlash;
     private RectTransform wreckedScreen, outOfFuelScreen;
     private Text wreckedScore;
@@ -77,26 +86,42 @@ public class GameHUD : MonoBehaviour
         damageLamp = Lamp.Build(cluster, "DAMAGE", new Vector2(0, 22), UIKit.Red);
         driftLamp = Lamp.Build(cluster, "DRIFT", new Vector2(220, 22), UIKit.Green);
 
-        // Kills card (top left) 
-        killsCard = UIKit.NewRect("Kills Card", root);
-        UIKit.Place(killsCard, new Vector2(0f, 1f), new Vector2(30, -30), new Vector2(300, 120));
+        // Zombie goal card (top right): ZOMBIES + "00 / 26", green check when the goal is reached
+        killsCard = UIKit.NewRect("Zombie Goal Card", root);
+        UIKit.Place(killsCard, new Vector2(1f, 1f), new Vector2(-30, -30), new Vector2(330, 130));
         var kbg = killsCard.gameObject.AddComponent<Image>();
         kbg.sprite = UIKit.Rounded; kbg.type = Image.Type.Sliced; kbg.color = UIKit.PanelDark;
-        var kStripe = UIKit.Img(killsCard, "Stripe", UIKit.Rounded, UIKit.Red);
-        UIKit.Place(kStripe.rectTransform, new Vector2(0f, 0.5f), new Vector2(14, 0), new Vector2(10, 84));
-        Text kLabel = UIKit.Label(killsCard, "ZOMBIES", 22, UIKit.Muted, TextAnchor.UpperLeft);
+        killStripe = UIKit.Img(killsCard, "Stripe", UIKit.Rounded, UIKit.Red);
+        UIKit.Place(killStripe.rectTransform, new Vector2(0f, 0.5f), new Vector2(14, 0), new Vector2(10, 94));
+        Text kLabel = UIKit.Label(killsCard, "ZOMBIES", 24, UIKit.Muted, TextAnchor.UpperLeft);
         UIKit.Place(kLabel.rectTransform, new Vector2(0f, 1f), new Vector2(40, -14), new Vector2(200, 30));
-        killsNumber = UIKit.Label(killsCard, "0", 60, UIKit.Cream, TextAnchor.MiddleLeft);
-        UIKit.Place(killsNumber.rectTransform, new Vector2(0f, 0f), new Vector2(40, 8), new Vector2(150, 70));
-        bestText = UIKit.Label(killsCard, "BEST 0", 22, UIKit.Sun, TextAnchor.MiddleRight);
-        UIKit.Place(bestText.rectTransform, new Vector2(1f, 0f), new Vector2(-22, 22), new Vector2(140, 30));
+        bestText = UIKit.Label(killsCard, "BEST 0", 20, UIKit.Sun, TextAnchor.UpperRight);
+        UIKit.Place(bestText.rectTransform, new Vector2(1f, 1f), new Vector2(-20, -16), new Vector2(140, 30));
+        killsNumber = UIKit.Label(killsCard, "00 / " + killGoal.ToString("00"), 56, UIKit.Cream, TextAnchor.MiddleLeft);
+        UIKit.Place(killsNumber.rectTransform, new Vector2(0f, 0f), new Vector2(40, 10), new Vector2(260, 70));
+        checkBadge = BuildCheckBadge(killsCard);
+        UIKit.Place(checkBadge, new Vector2(0f, 0f), new Vector2(40, 17), new Vector2(56, 56));
+        checkBadge.gameObject.SetActive(false);
 
-        // Pause hint (top right) 
+        // Pause hint (top left)
         var pill = UIKit.Img(root, "Pause Hint", UIKit.Rounded, UIKit.WithAlpha(UIKit.PanelDark, 0.7f));
-        UIKit.Place(pill.rectTransform, new Vector2(1f, 1f), new Vector2(-30, -30), new Vector2(200, 50));
+        UIKit.Place(pill.rectTransform, new Vector2(0f, 1f), new Vector2(30, -30), new Vector2(200, 50));
         pill.rectTransform.localScale = new Vector3(topScale, topScale, 1f);
         Text pauseHint = UIKit.Label(pill.rectTransform, "ESC  PAUSE", 22, UIKit.Cream);
         UIKit.Stretch(pauseHint.rectTransform);
+
+        // Baby mode tag (top left, under the pause hint) so it's clear the extra keys are on
+        var tag = UIKit.Img(root, "Baby Mode Tag", UIKit.Rounded, UIKit.WithAlpha(UIKit.Teal, 0.85f));
+        UIKit.Place(tag.rectTransform, new Vector2(0f, 1f), new Vector2(30, -88), new Vector2(380, 44));
+        tag.rectTransform.localScale = new Vector3(topScale, topScale, 1f);
+        Text tagText = UIKit.Label(tag.rectTransform, "BABY MODE   F FLIP  ·  TAB SAVE", 20, UIKit.Ink);
+        UIKit.Stretch(tagText.rectTransform);
+        babyModeTag = tag.rectTransform;
+
+        // "All zombies down" banner when the goal is reached
+        goalBanner = UIKit.ShadowLabel(root, "ALL " + killGoal + " ZOMBIES DOWN!", 64, UIKit.Green);
+        UIKit.Place(goalBanner.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -260), new Vector2(1200, 90));
+        goalBanner.gameObject.SetActive(false);
 
         // drift
         driftText = UIKit.ShadowLabel(root, "DRIFT!", 72, UIKit.Green);
@@ -167,19 +192,39 @@ public class GameHUD : MonoBehaviour
         damageLamp.Set(lowSANITY, lowSANITY && !blink);
         driftLamp.Set(car.IsDrifting, false);
 
-        // Kills 
+        // Zombie goal (top right)
         if (saveManager != null)
         {
             int kills = saveManager.RunKills;
             if (lastKills >= 0 && kills > lastKills) killPop = 1f;   // pop on a new kill
             lastKills = kills;
-            killsNumber.text = kills.ToString();
+
+            bool done = kills >= killGoal;
+            if (done && !goalReached) goalBannerTimer = 3f;          // just reached the goal
+            goalReached = done;                                       // (can drop again if you lose points)
+
+            killsNumber.text = Mathf.Min(kills, 99).ToString("00") + " / " + killGoal.ToString("00");
             bestText.text = "BEST " + saveManager.BestRunKills;
         }
         killPop = Mathf.MoveTowards(killPop, 0f, dt * 3f);
         float pop = topScale * (1f + 0.18f * Mathf.Sin(killPop * Mathf.PI));
         killsCard.localScale = new Vector3(pop, pop, 1f);
-        killsNumber.color = Color.Lerp(UIKit.Cream, UIKit.Sun, killPop);
+
+        // Goal reached: green check to the left of the number, number and stripe turn green
+        checkBadge.gameObject.SetActive(goalReached);
+        killsNumber.rectTransform.anchoredPosition = new Vector2(goalReached ? 106f : 40f, 10f);
+        killsNumber.color = goalReached ? UIKit.Green : Color.Lerp(UIKit.Cream, UIKit.Sun, killPop);
+        killStripe.color = goalReached ? UIKit.Green : UIKit.Red;
+
+        goalBannerTimer = Mathf.Max(0f, goalBannerTimer - dt);
+        goalBanner.gameObject.SetActive(goalBannerTimer > 0f);
+        if (goalBannerTimer > 0f)
+        {
+            float gs = 1f + 0.05f * Mathf.Sin(t * 8f);
+            goalBanner.rectTransform.localScale = new Vector3(gs, gs, 1f);
+        }
+
+        babyModeTag.gameObject.SetActive(GameSettings.BabyMode);
 
         // Hit flash / low SANITY pulse 
         float sinceHit = Time.time - car.LastDamageTime;
@@ -203,6 +248,23 @@ public class GameHUD : MonoBehaviour
         // Enter restarts once the run is over
         if ((car.IsWrecked || car.OutOfFuel) && !PauseMenu.IsPaused && UIKit.EnterPressed() && saveManager != null)
             saveManager.RestartRun();
+    }
+
+    // Green circle with a check mark drawn from two bars 
+    private static RectTransform BuildCheckBadge(Transform parent)
+    {
+        var badge = UIKit.Img(parent, "Goal Check", UIKit.Circle, UIKit.Green).rectTransform;
+        // short stroke (down-right) and long stroke (up-right), meeting at the bottom of the check
+        AddBar(badge, new Vector2(-9f, -3f), 17f, -45f);
+        AddBar(badge, new Vector2(5f, 2f), 30f, 45f);
+        return badge;
+    }
+
+    private static void AddBar(RectTransform parent, Vector2 center, float length, float angle)
+    {
+        var bar = UIKit.Img(parent, "Check Stroke", UIKit.Rounded, UIKit.Ink).rectTransform;
+        UIKit.Center(bar, center, new Vector2(length, 7f));
+        bar.localEulerAngles = new Vector3(0f, 0f, angle);
     }
 
     // Dial goes to 160 km/h or 120 mph

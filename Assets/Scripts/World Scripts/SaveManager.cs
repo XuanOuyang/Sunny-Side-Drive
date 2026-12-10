@@ -204,6 +204,7 @@ public class SaveManager : MonoBehaviour
 
     private static bool TabPressed()
     {
+        if (!GameSettings.BabyMode) return false;   // Tab save panel only in Baby Mode
 #if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
         return UnityEngine.InputSystem.Keyboard.current != null
             && UnityEngine.InputSystem.Keyboard.current.tabKey.wasPressedThisFrame;
@@ -215,9 +216,9 @@ public class SaveManager : MonoBehaviour
     // on screen save panel, top right (Tab to show/hide)
     private void OnGUI()
     {
-        if (!showDebugPanel || !panelVisible || car == null) return;
+        if (!showDebugPanel || !panelVisible || car == null || !GameSettings.BabyMode) return;
 
-        GUILayout.BeginArea(new Rect(Screen.width - 310, 10, 300, Screen.height - 20));
+        GUILayout.BeginArea(new Rect(Screen.width - 310, 160, 300, Screen.height - 170));   // below the zombie counter
         GUILayout.BeginVertical(GUI.skin.box);
         GUILayout.Label("SUNNY SIDE DRIVE - SAVE");
         GUILayout.Label("SANITY: " + car.currentSANITY.ToString("F0"));

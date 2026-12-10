@@ -315,7 +315,7 @@ public class CarController : MonoBehaviour
         rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
 
         SetupMusic();
-        SetupDriftSound(); 
+        SetupDriftSound();
 
         if (!BuildWheels())
         {
@@ -558,7 +558,7 @@ public class CarController : MonoBehaviour
         rawPitch = Axis(k.leftCtrlKey.isPressed || k.rightCtrlKey.isPressed,
                         k.leftShiftKey.isPressed || k.rightShiftKey.isPressed);
 
-        if (k.fKey.wasPressedThisFrame) recoverRequested = true;
+        if (GameSettings.BabyMode && k.fKey.wasPressedThisFrame) recoverRequested = true;   // F flip-back only in Baby Mode
         if (k.rKey.wasPressedThisFrame) nextTrackRequested = true;
 #else
         bool fwd = Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow);
@@ -574,7 +574,7 @@ public class CarController : MonoBehaviour
         rawPitch = Axis(Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl),
                         Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
 
-        if (Input.GetKeyDown(KeyCode.F)) recoverRequested = true;
+        if (GameSettings.BabyMode && Input.GetKeyDown(KeyCode.F)) recoverRequested = true;   // F flip-back only in Baby Mode
         if (Input.GetKeyDown(KeyCode.R)) nextTrackRequested = true;
 #endif
     }
@@ -634,7 +634,7 @@ public class CarController : MonoBehaviour
         ApplyDriftAssist(up);
         ApplyDriftBoost(dt);
         ApplyAirControl(dt);
-        
+
     }
 
     // Settle residual tilt when resting on a side, unless the player is trying to roll
@@ -911,7 +911,7 @@ public class CarController : MonoBehaviour
     }
 
     private void ApplyDriftAssist(Vector3 up)
-    {   
+    {
         if (flingTimer > 0f)
         {
             flingTimer -= Time.fixedDeltaTime;
