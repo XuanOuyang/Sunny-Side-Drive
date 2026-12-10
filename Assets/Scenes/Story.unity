@@ -312,9 +312,11 @@ MonoBehaviour:
     sound: {fileID: 8300000, guid: 093a473e063785849b7b518c35904522, type: 3}
   - image: {fileID: 2800000, guid: 7548ae1db5538284391d28bbe32e5280, type: 3}
     sound: {fileID: 0}
+  - image: {fileID: 2800000, guid: 50ba294c8d6cca3449eb48d042acc9aa, type: 3}
+    sound: {fileID: 0}
   nextSceneName: WhiteBox
-  secondsPerImage: 2
-  holdSkipOneSeconds: 0.2
+  secondsPerImage: 2.5
+  holdSkipOneSeconds: 0
   holdSkipAllSeconds: 3
   soundVolume: 1
   stopSoundOnNextImage: 0

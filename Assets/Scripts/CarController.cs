@@ -90,6 +90,22 @@ public class CarController : MonoBehaviour
     [Range(0f, 1f)] public float driftSteerBoost = 0.5f;
     public float driftBrakeForce = 500f;
 
+    [Header("Drift boost (gain speed when you release the drift)")]
+    public bool driftBoostEnabled = true;
+    [Tooltip("Speed gained per second of drifting, in km/h")]
+    public float speedGained = 12f;
+    [Tooltip("Most speed a single drift can give you, in km/h")]
+    public float maxSpeedGain = 30f;
+    [Tooltip("Drift must last at least this long (seconds) to earn a boost")]
+    public float minDriftTimeForBoost = 0.5f;
+    [Tooltip("Seconds the boost is spread over. Lower = punchier, higher = smoother")]
+    public float boostDuration = 0.5f;
+    [Header("Drift sound")]
+    public AudioClip driftSound;
+    [Range(0f, 1f)] public float driftSoundVolume = 0.6f;
+    [Tooltip("How fast the sound fades in/out")]
+    public float driftSoundFadeSpeed = 6f;
+
     [Header("Air control (GTA style)")]
     public bool enableAirControl = true;
     [Tooltip("Pitch speed, rad/s². Ctrl = nose up, Shift = nose down")]
@@ -156,6 +172,9 @@ public class CarController : MonoBehaviour
     public bool IsWrecked => currentSANITY <= 0f;
     public float LastDamageTime { get; private set; } = -100f;
     public bool IsDrifting => driftAmount > 0.3f;
+    public float SpeedGainCharge => driftCharge;                                   // km/h stored so far
+    public float SpeedGainCharge01 => maxSpeedGain > 0f ? driftCharge / maxSpeedGain : 0f;
+    public bool IsBoosting => boostTimeLeft > 0f;
     public bool IsFlipped => isFlipped;
     public int CurrentTrack { get; private set; } = -1;
     public Vector3 Velocity => rb != null ? rb.linearVelocity : Vector3.zero;
@@ -278,6 +297,10 @@ public class CarController : MonoBehaviour
     private float nowPlayingTimer;
     private string nowPlayingName;
     private GUIStyle nowPlayingStyle;
+    private float driftCharge, driftTime;
+    private bool wasWantingDrift;
+    private float boostTimeLeft, boostAccel;
+    private AudioSource driftSource;
 
     #endregion
 
@@ -292,6 +315,7 @@ public class CarController : MonoBehaviour
         rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
 
         SetupMusic();
+        SetupDriftSound(); 
 
         if (!BuildWheels())
         {
@@ -328,6 +352,19 @@ public class CarController : MonoBehaviour
 
         if (playMusicOnStart) NextTrack();
         StartCoroutine(PreloadTracks());
+    }
+
+    private void SetupDriftSound()
+    {
+        GameObject go = new GameObject("CarDriftSound");
+        go.transform.SetParent(transform, false);
+
+        driftSource = go.AddComponent<AudioSource>();
+        driftSource.clip = driftSound;
+        driftSource.loop = true;
+        driftSource.playOnAwake = false;
+        driftSource.spatialBlend = 0f;
+        driftSource.volume = 0f;
     }
 
     private bool BuildWheels()
@@ -468,6 +505,7 @@ public class CarController : MonoBehaviour
         if (nextTrackRequested) { NextTrack(); nextTrackRequested = false; }
         if (musicSource != null) musicSource.volume = musicVolume;
         if (nowPlayingTimer > 0f) nowPlayingTimer -= Time.unscaledDeltaTime;
+        UpdateDriftSound();
         if (IsWrecked && !deathSpawned) SpawnDeathPrefab();
     }
 
@@ -483,6 +521,20 @@ public class CarController : MonoBehaviour
 
         // world up, so it's still above the car if the car is upside down
         Instantiate(prefab, transform.position + Vector3.up * deathSpawnHeight, Quaternion.identity);
+    }
+
+    private void UpdateDriftSound()
+    {
+        if (driftSource == null || driftSound == null) return;
+
+        float target = (IsDrifting && !IsWrecked) ? driftSoundVolume : 0f;
+
+        if (target > 0f && !driftSource.isPlaying) driftSource.Play();
+
+        driftSource.volume = Mathf.MoveTowards(driftSource.volume, target, driftSoundFadeSpeed * Time.deltaTime);
+
+        if (target == 0f && driftSource.volume <= 0.001f && driftSource.isPlaying)
+            driftSource.Stop();
     }
 
 
@@ -580,7 +632,9 @@ public class CarController : MonoBehaviour
         ApplyAerodynamics(vel, up);
         ApplyExtraGravity();
         ApplyDriftAssist(up);
+        ApplyDriftBoost(dt);
         ApplyAirControl(dt);
+        
     }
 
     // Settle residual tilt when resting on a side, unless the player is trying to roll
@@ -596,6 +650,44 @@ public class CarController : MonoBehaviour
     {
         bool wantDrift = handbrake && Mathf.Abs(rawSteer) > 0.2f && SpeedKmh > driftMinSpeedKmh && groundedCount >= 3;
         driftAmount = Mathf.MoveTowards(driftAmount, wantDrift ? 1f : 0f, driftBlendRate * dt);
+
+        if (driftBoostEnabled)
+        {
+            if (wantDrift)
+            {
+                driftTime += dt;
+                driftCharge = Mathf.Min(maxSpeedGain, driftCharge + speedGained * dt);
+            }
+            else if (wasWantingDrift)
+            {
+                ReleaseDriftBoost();
+            }
+        }
+        wasWantingDrift = wantDrift;
+    }
+
+    private void ReleaseDriftBoost()
+    {
+        bool earned = driftTime >= minDriftTimeForBoost && driftCharge > 0f
+                    && groundedCount > 0 && !IsWrecked;
+
+        if (earned)
+        {
+            float gainMs = driftCharge / 3.6f;                 // km/h -> m/s
+            float dir = forwardSpeed >= 0f ? 1f : -1f;
+            boostTimeLeft = Mathf.Max(0.05f, boostDuration);
+            boostAccel = gainMs / boostTimeLeft * dir;
+        }
+
+        driftCharge = 0f;
+        driftTime = 0f;
+    }
+
+    private void ApplyDriftBoost(float dt)
+    {
+        if (boostTimeLeft <= 0f) return;
+        boostTimeLeft -= dt;
+        rb.AddForce(transform.forward * boostAccel, ForceMode.Acceleration);
     }
     private void BurnFuel(float dt)
     {
@@ -899,6 +991,9 @@ public class CarController : MonoBehaviour
         if (!showDebugHUD || wheels == null) return;
         GUI.Label(new Rect(10f, 10f, 420f, 50f),
             "Speed: " + SpeedKmh.ToString("0") + " km/h\nWheels on ground: " + groundedCount + "/4");
+        GUI.Label(new Rect(10f, 10f, 420f, 70f),
+        "Speed: " + SpeedKmh.ToString("0") + " km/h\nWheels on ground: " + groundedCount + "/4"
+        + "\nDrift charge: " + driftCharge.ToString("0") + "/" + maxSpeedGain.ToString("0") + " km/h");
     }
 
     private void DrawNowPlaying()
